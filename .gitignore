@@ -1,0 +1,58 @@
+# Local secrets and environment overrides
+.env*
+!.env.example
+
+# Agent notes and local instructions
+.claude/
+.agent/
+
+# Temporary, generated, and runtime files
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.backup
+*~
+*.log
+*.cache
+tmp/
+temp/
+cache/
+uploads/
+vendor/
+node_modules/
+
+# Local design artifacts and datasets
+screenshots/
+datasets/
+*.csv
+*.jsonl
+
+# Archives and packaged copies
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Duplicate working copy
+admin side (2)/
+
+# Root-level documentation and proposals kept outside the source history
+/*.md
+/*.markdown
+/*.doc
+/*.docx
+/*.pdf
+
+# IDE and editor files
+.vscode/
+.idea/
+*.code-workspace
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+desktop.ini
