@@ -88,3 +88,52 @@ CREATE TABLE IF NOT EXISTS stock_movements (
     CONSTRAINT fk_moves_product FOREIGN KEY (product_id)
         REFERENCES products(id) ON DELETE CASCADE,
     CONSTRAINT fk_moves_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 7. NOTIFICATIONS -------------------------------------------
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT DEFAULT NULL,               -- NULL = visible to everyone
+    type       VARCHAR(30) DEFAULT 'info',     -- low / order / success / info
+    title      VARCHAR(255) NOT NULL,
+    message    VARCHAR(500) DEFAULT '',
+    is_read    TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_notif_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 8. SETTINGS ------------------------------------------------
+-- Simple key/value store used by the admin + user settings pages.
+
+CREATE TABLE IF NOT EXISTS settings (
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    user_id       INT DEFAULT NULL,            -- NULL = global/company setting
+    setting_key   VARCHAR(100) NOT NULL,
+    setting_value TEXT,
+    updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_setting (user_id, setting_key),
+    CONSTRAINT fk_settings_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 9. ACTIVITY LOG --------------------------------------------
+-- Feeds the "Recent System Activities" panel on the dashboard.
+
+CREATE TABLE IF NOT EXISTS activity_log (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT DEFAULT NULL,
+    action     VARCHAR(100) NOT NULL,
+    details    VARCHAR(500) DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_log_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Helpful indexes for the search / filter features
+CREATE INDEX idx_products_name    ON products(name);
+CREATE INDEX idx_products_status  ON products(status);
+CREATE INDEX idx_orders_status    ON orders(status);
+CREATE INDEX idx_orders_date      ON orders(order_date);
