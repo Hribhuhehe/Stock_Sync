@@ -88,3 +88,93 @@ function next_code($table, $prefix, $column = 'code') {
         if ($num > $max) {
             $max = $num;
         }
+    }
+
+    return $prefix . str_pad($max + 1, 3, '0', STR_PAD_LEFT);
+}
+
+/**
+ * Works out the stock status label the UI expects.
+ * Mirrors the getStatus() function the pages already used in JavaScript.
+ */
+function stock_status($stock, $reorderLevel = 10) {
+    if ($stock <= 0) {
+        return ['label' => 'Out of Stock', 'cls' => 'outstock'];
+    }
+    if ($stock <= $reorderLevel) {
+        return ['label' => 'Low Stock', 'cls' => 'lowstock'];
+    }
+    return ['label' => 'In Stock', 'cls' => 'instock'];
+}
+
+/**
+ * Records something that happened, for the dashboard activity panel.
+ */
+function log_activity($action, $details = '') {
+    global $conn;
+
+    $userId = $_SESSION['user_id'] ?? null;
+
+    $stmt = $conn->prepare("INSERT INTO activity_log (user_id, action, details) VALUES (?, ?, ?)");
+    $stmt->bind_param("iss", $userId, $action, $details);
+    $stmt->execute();
+    $stmt->close();
+}
+
+/**
+ * Creates a notification row. user_id NULL means everybody sees it.
+ */
+function add_notification($type, $title, $message, $userId = null) {
+    global $conn;
+
+    $stmt = $conn->prepare("INSERT INTO notifications (user_id, type, title, message) VALUES (?, ?, ?, ?)");
+    $stmt->bind_param("isss", $userId, $type, $title, $message);
+    $stmt->execute();
+    $stmt->close();
+}
+
+/**
+ * Raises a low-stock notification when a product drops to or below
+ * its reorder level. Called after stock changes.
+ */
+function check_low_stock($productId) {
+    global $conn;
+
+    $stmt = $conn->prepare("SELECT name, stock, reorder_level FROM products WHERE id = ?");
+    $stmt->bind_param("i", $productId);
+    $stmt->execute();
+    $product = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if (!$product) {
+        return;
+    }
+
+    if ($product['stock'] <= $product['reorder_level']) {
+        add_notification(
+            'low',
+            'Low Stock Alert',
+            $product['name'] . ' has dropped to ' . $product['stock'] . ' units.'
+        );
+    }
+}
+
+/** Queue inventory email after a committed stock update; delivery is handled by cron. */
+function queue_inventory_change_notification($product, $oldQuantity, $newQuantity, $actor = null) {
+    $actor = $actor ?? current_user();
+    $change = (int)$newQuantity - (int)$oldQuantity;
+    if ($change === 0) return;
+
+    $actorName = $actor['name'] ?? 'System';
+    $actorEmail = $actor['email'] ?? '';
+    $adminEmail = app_config('ADMIN_EMAIL', get_setting('admin_email', ''));
+    $rows = [
+        'Item: <strong>' . e($product['name']) . '</strong> (' . e($product['code'] ?? 'No SKU') . ')',
+        'Old quantity: <strong>' . (int)$oldQuantity . '</strong>',
+        'New quantity: <strong>' . (int)$newQuantity . '</strong>',
+        'Change: <strong>' . ($change > 0 ? '+' : '') . $change . '</strong>',
+        'Changed by: <strong>' . e($actorName) . '</strong>',
+        'Timestamp: <strong>' . date('Y-m-d H:i:s T') . '</strong>'
+    ];
+    $body = '<ul><li>' . implode('</li><li>', $rows) . '</li></ul>';
+    $subject = 'Inventory change: ' . $product['name'];
