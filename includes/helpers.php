@@ -178,3 +178,65 @@ function queue_inventory_change_notification($product, $oldQuantity, $newQuantit
     ];
     $body = '<ul><li>' . implode('</li><li>', $rows) . '</li></ul>';
     $subject = 'Inventory change: ' . $product['name'];
+    $html = email_html('Inventory quantity changed', $body);
+    foreach (array_unique([$adminEmail, $actorEmail]) as $recipient) {
+        if ($recipient !== '') queue_email($recipient, $subject, $html);
+    }
+}
+
+/**
+ * Reads a setting value. $userId NULL reads the global/company setting.
+ */
+function get_setting($key, $default = '', $userId = null) {
+    global $conn;
+
+    if ($userId === null) {
+        $stmt = $conn->prepare("SELECT setting_value FROM settings WHERE setting_key = ? AND user_id IS NULL");
+        $stmt->bind_param("s", $key);
+    } else {
+        $stmt = $conn->prepare("SELECT setting_value FROM settings WHERE setting_key = ? AND user_id = ?");
+        $stmt->bind_param("si", $key, $userId);
+    }
+
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    return $row ? $row['setting_value'] : $default;
+}
+
+/**
+ * Saves a setting, creating it if it does not exist yet.
+ *
+ * Note: MySQL treats NULLs as distinct inside a UNIQUE key, so
+ * "ON DUPLICATE KEY UPDATE" never fires for the global settings
+ * (which use user_id NULL). The row is therefore looked up first
+ * and then updated or inserted explicitly.
+ */
+function set_setting($key, $value, $userId = null) {
+    global $conn;
+
+    // Does the setting already exist?
+    if ($userId === null) {
+        $stmt = $conn->prepare("SELECT id FROM settings WHERE setting_key = ? AND user_id IS NULL");
+        $stmt->bind_param("s", $key);
+    } else {
+        $stmt = $conn->prepare("SELECT id FROM settings WHERE setting_key = ? AND user_id = ?");
+        $stmt->bind_param("si", $key, $userId);
+    }
+
+    $stmt->execute();
+    $existing = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if ($existing) {
+        $stmt = $conn->prepare("UPDATE settings SET setting_value = ? WHERE id = ?");
+        $stmt->bind_param("si", $value, $existing['id']);
+    } else {
+        $stmt = $conn->prepare("INSERT INTO settings (user_id, setting_key, setting_value) VALUES (?, ?, ?)");
+        $stmt->bind_param("iss", $userId, $key, $value);
+    }
+
+    $stmt->execute();
+    $stmt->close();
+}
