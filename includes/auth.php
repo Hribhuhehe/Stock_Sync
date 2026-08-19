@@ -88,3 +88,93 @@ function is_manager() {
 
 /**
  * True for Floor Staff. Managers and admins also pass, since they
+ * can do anything a staff member can.
+ */
+function is_staff() {
+    $role = user_role();
+    return $role === 'staff' || $role === 'manager' || $role === 'admin';
+}
+
+/**
+ * A friendly label for the role, used in the interface.
+ */
+function role_label($role = null) {
+    $role = $role ?? user_role();
+
+    switch ($role) {
+        case 'admin':   return 'Administrator';
+        case 'manager': return 'Store Manager';
+        case 'staff':   return 'Floor Staff';
+        default:        return 'Unknown';
+    }
+}
+
+/**
+ * Signs a user in - stores the id and a few display details.
+ */
+function login_user($user) {
+    session_regenerate_id(true);   // prevents session fixation
+
+    $_SESSION['user_id']   = $user['id'];
+    $_SESSION['user_name'] = $user['name'];
+    $_SESSION['user_role'] = $user['role'];
+}
+
+function csrf_token() {
+    if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_valid($token) {
+    return is_string($token) && !empty($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+}
+
+/** Builds an application URL without relying on fragile ../ paths or folder spaces. */
+function app_url_path($path) {
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $base = preg_replace('#/(admin side|staff side|api)/.*$#', '', $script);
+    return rtrim($base ?: '', '/') . '/' . implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+}
+
+/**
+ * Signs the current user out completely.
+ */
+function logout_user() {
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+    }
+
+    session_destroy();
+}
+
+/**
+ * Blocks the page unless somebody is signed in.
+ * $loginPage lets the admin side and the user side send people
+ * back to their own login screen.
+ */
+function require_login($loginPage = 'userlogin.php') {
+    if (!is_logged_in()) {
+        header("Location: $loginPage");
+        exit();
+    }
+}
+
+/**
+ * Blocks the page unless the signed-in user is an administrator.
+ * Used by the pages only an admin may open, such as user accounts.
+ */
+function require_admin($loginPage = 'admin-login.php') {
+    if (!is_logged_in()) {
+        header("Location: $loginPage");
+        exit();
+    }
+
+    if (!is_admin()) {
+        // Signed in but not an admin - send them to the staff portal.
+        header("Location: ../staff side/dashboard.php");
+        exit();
+    }
+}
