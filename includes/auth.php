@@ -178,3 +178,21 @@ function require_admin($loginPage = 'admin-login.php') {
         exit();
     }
 }
+
+/**
+ * Blocks the page unless the signed-in user is a Store Manager
+ * (or an admin). This guards most of the management screens:
+ * products, categories, suppliers, audits, restock orders, reports.
+ */
+function require_manager($loginPage = 'admin-login.php') {
+    if (!is_logged_in()) {
+        header("Location: $loginPage");
+        exit();
+    }
+
+    if (!is_manager()) {
+        // Floor Staff belong in the staff portal.
+        header("Location: ../staff side/dashboard.php");
+        exit();
+    }
+}
