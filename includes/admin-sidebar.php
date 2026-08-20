@@ -88,3 +88,93 @@ body{ padding-left:260px; }
     padding:11px 15px;
     border-radius:12px;
     transition:.2s;
+    font-size:14px;
+    font-weight:500;
+}
+.adm-sidebar ul li a i{ width:18px; text-align:center; font-size:15px; }
+.adm-sidebar ul li a:hover,
+.adm-sidebar ul li.active a{
+    background:#f3e8c8;
+    color:#e6a11b;
+}
+
+.adm-sidebar .adm-badge{
+    margin-left:auto;
+    background:#dc2626;
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    min-width:20px;
+    height:20px;
+    padding:0 6px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.adm-sidebar .adm-user{
+    margin-top:auto;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 6px 10px;
+    border-top:1px solid #e5e5e5;
+}
+.adm-sidebar .adm-avatar{
+    width:34px; height:34px;
+    border-radius:50%;
+    background:#e6a11b;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    font-weight:700;
+    overflow:hidden;
+    flex-shrink:0;
+}
+.adm-sidebar .adm-avatar img{ width:100%; height:100%; object-fit:cover; }
+.adm-sidebar .adm-user-name{
+    font-size:13px; font-weight:600; color:#111827;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.adm-sidebar .adm-user-role{ font-size:11px; color:#9ca3af; }
+
+.adm-sidebar .adm-logout{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 15px;
+    margin-top:6px;
+    border-radius:12px;
+    color:#64748b;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:500;
+}
+.adm-sidebar .adm-logout:hover{ background:#fee2e2; color:#dc2626; }
+
+.adm-sidebar-toggle{
+    display:none;
+    position:fixed;
+    top:14px; left:14px;
+    width:42px; height:42px;
+    border-radius:9px;
+    border:1px solid #e5e5e5;
+    background:#fff;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    cursor:pointer;
+    z-index:1000;
+}
+
+@media(max-width:900px){
+    body{ padding-left:0; }
+    .adm-sidebar{ transform:translateX(-100%); transition:transform .25s ease; }
+    .adm-sidebar.open{ transform:translateX(0); }
+    .adm-sidebar-toggle{ display:flex; }
+}
+</style>
+
