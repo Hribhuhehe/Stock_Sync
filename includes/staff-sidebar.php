@@ -88,3 +88,93 @@ body{ padding-left:250px; }
     font-size:18px;
     flex-shrink:0;
 }
+.app-sidebar .app-logo-text h1{
+    font-size:16px;
+    font-weight:700;
+    line-height:1.1;
+    color:#1A1D23;
+    margin:0;
+}
+.app-sidebar .app-logo-text p{
+    font-size:11px;
+    color:var(--text-muted);
+    margin:0;
+}
+.app-sidebar .app-nav{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+.app-sidebar .app-nav a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 12px;
+    border-radius:8px;
+    text-decoration:none;
+    color:var(--text-secondary);
+    font-size:14px;
+    font-weight:500;
+    transition:background .15s, color .15s;
+}
+.app-sidebar .app-nav a i{ font-size:18px; width:18px; text-align:center; }
+.app-sidebar .app-nav a:hover{ background:var(--gold-light); color:var(--gold-dark); }
+.app-sidebar .app-nav a.active{ background:var(--gold); color:#fff; }
+
+.app-sidebar .app-badge{
+    margin-left:auto;
+    background:var(--gold);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    min-width:20px;
+    height:20px;
+    padding:0 6px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.app-sidebar .app-nav a.active .app-badge{ background:#fff; color:var(--gold-dark); }
+.app-sidebar .app-badge.alert{ background:#DC2626; }
+.app-sidebar .app-nav a.active .app-badge.alert{ background:#fff; color:#DC2626; }
+
+.app-sidebar .app-divider{ height:1px; background:var(--border); margin:16px 8px; }
+
+.app-sidebar .app-user{
+    margin-top:auto;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 8px;
+    border-top:1px solid var(--border);
+}
+.app-sidebar .app-avatar{
+    width:34px; height:34px;
+    border-radius:50%;
+    background:var(--gold);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    font-weight:700;
+    overflow:hidden;
+    flex-shrink:0;
+}
+.app-sidebar .app-avatar img{ width:100%; height:100%; object-fit:cover; }
+.app-sidebar .app-user-name{
+    font-size:13px;
+    font-weight:600;
+    color:#1A1D23;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.app-sidebar .app-user-role{ font-size:11px; color:var(--text-muted); }
+
+.app-sidebar .app-logout{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 12px;
