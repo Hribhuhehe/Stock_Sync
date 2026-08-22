@@ -178,3 +178,92 @@ body{ padding-left:250px; }
     align-items:center;
     gap:12px;
     padding:11px 12px;
+    margin-top:8px;
+    border-radius:8px;
+    color:var(--text-secondary);
+    font-size:14px;
+    font-weight:500;
+    text-decoration:none;
+}
+.app-sidebar .app-logout:hover{ background:var(--gold-light); color:var(--gold-dark); }
+
+/* Mobile: the sidebar slides away and a button brings it back */
+.app-sidebar-toggle{
+    display:none;
+    position:fixed;
+    top:14px; left:14px;
+    width:42px; height:42px;
+    border-radius:9px;
+    border:1px solid #EAECEF;
+    background:#fff;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    cursor:pointer;
+    z-index:1000;
+}
+
+@media(max-width:900px){
+    body{ padding-left:0; }
+    .app-sidebar{ transform:translateX(-100%); transition:transform .25s ease; }
+    .app-sidebar.open{ transform:translateX(0); }
+    .app-sidebar-toggle{ display:flex; }
+}
+</style>
+
+<button class="app-sidebar-toggle" id="appSidebarToggle" aria-label="Menu">
+    <i class="ti ti-menu-2"></i>
+</button>
+
+<aside class="app-sidebar" id="appSidebar">
+
+    <div class="app-logo">
+        <div class="app-logo-icon"><i class="ti ti-cube"></i></div>
+        <div class="app-logo-text">
+            <h1>IMS</h1>
+            <p>Inventory Management</p>
+        </div>
+    </div>
+
+    <nav class="app-nav">
+        <?php foreach ($sidebarLinks as $link): ?>
+        <a href="<?php echo $link['href']; ?>"
+           class="<?php echo $activePage === $link['key'] ? 'active' : ''; ?>">
+            <i class="ti <?php echo $link['icon']; ?>"></i>
+            <?php echo $link['label']; ?>
+            <?php if ($link['key'] === 'lowstock' && $sidebarLowStock > 0): ?>
+                <span class="app-badge alert"><?php echo $sidebarLowStock; ?></span>
+            <?php endif; ?>
+        </a>
+        <?php endforeach; ?>
+    </nav>
+
+    <div class="app-user">
+        <div class="app-avatar">
+            <?php if (!empty($currentUser['profile_pic'])): ?>
+                <img src="<?php echo e($currentUser['profile_pic']); ?>" alt="">
+            <?php else: ?>
+                <?php echo e(strtoupper(substr($currentUser['name'] ?? 'U', 0, 1))); ?>
+            <?php endif; ?>
+        </div>
+        <div style="min-width:0;">
+            <div class="app-user-name"><?php echo e($currentUser['name'] ?? 'User'); ?></div>
+            <div class="app-user-role"><?php echo e(role_label($currentUser['role'] ?? 'staff')); ?></div>
+        </div>
+    </div>
+
+    <a href="logout.php" class="app-logout"><i class="ti ti-logout"></i>Logout</a>
+
+</aside>
+
+<script>
+(function(){
+    var toggle = document.getElementById('appSidebarToggle');
+    var sidebar = document.getElementById('appSidebar');
+    if(toggle && sidebar){
+        toggle.addEventListener('click', function(){
+            sidebar.classList.toggle('open');
+        });
+    }
+})();
+</script>
