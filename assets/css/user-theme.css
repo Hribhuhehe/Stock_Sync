@@ -268,3 +268,43 @@
 .ui-summary-row.total{
     border-top:1px solid var(--border);
     margin-top:8px;
+    padding-top:14px;
+    font-size:17px;
+    font-weight:800;
+    color:var(--text-primary);
+}
+
+/* ---------- Toast ---------- */
+.ui-toast{
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    background:#111827;
+    color:#fff;
+    padding:14px 20px;
+    border-radius:10px;
+    font-size:14px;
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(8px);
+    transition:opacity .2s, transform .2s;
+    z-index:3000;
+    max-width:340px;
+}
+.ui-toast.show{ opacity:1; transform:translateY(0); }
+.ui-toast.error{ background:var(--red); }
+
+/* ---------- Empty state ---------- */
+.ui-empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-secondary);
+}
+.ui-empty-state i{ font-size:52px; color:var(--gold); opacity:.5; display:block; margin-bottom:14px; }
+.ui-empty-state h3{ font-size:18px; margin:0 0 6px; color:var(--text-primary); }
+.ui-empty-state p{ font-size:14px; margin:0 0 20px; }
+
+@media(max-width:768px){
+    .ui-page{ padding:20px 16px 40px; }
+    .ui-page-head h1{ font-size:20px; }
+}
