@@ -88,3 +88,23 @@ function showMessage(message, isError){
         toastMsg.textContent = message;
         toast.classList.toggle('error', !!isError);
         toast.classList.add('show');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        return;
+    }
+
+    if(isError) alert(message);
+}
+
+/* Builds a product thumbnail, falling back to an icon tile when the
+   product has no picture, so a broken image is never shown. */
+function productThumb(product, cssClass){
+    const cls = cssClass || 'ui-thumb';
+
+    if(product.image_url){
+        return `<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" class="${cls}"
+                 onerror="this.outerHTML='<div class=\\'${cls}-fallback\\'><i class=\\'fas fa-box\\'></i></div>'">`;
+    }
+
+    return `<div class="${cls}-fallback"><i class="fas fa-box"></i></div>`;
+}
