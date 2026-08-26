@@ -268,3 +268,93 @@ if ($currentUser) {
             border-color: rgba(20, 20, 15, 0.15);
             color: var(--text-dark);
         }
+
+        .cta-btn.secondary:hover {
+            color: var(--gold-deep);
+            border-color: var(--gold-accent);
+            background: rgba(201, 162, 39, 0.08);
+            box-shadow: none;
+        }
+
+        /* Greeting shown when somebody is already signed in */
+        .signed-in-note {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            margin-bottom: 18px;
+        }
+
+        .signed-in-note strong {
+            color: var(--gold-deep);
+            font-weight: 600;
+        }
+
+        /* --- Right Illustration Area --- */
+        .content-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Placeholder SVG styling mimicking the neon/glow line art */
+        .illustration-svg {
+            width: 100%;
+            max-width: 420px;
+            height: auto;
+            filter: drop-shadow(0 4px 14px rgba(154, 123, 24, 0.22));
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 30px 80px;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        footer a {
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        footer a:hover {
+            color: var(--gold-deep);
+        }
+
+        /* Responsive styling */
+        @media (max-width: 1024px) {
+            .glass-card {
+                grid-template-columns: 1fr;
+                padding: 40px;
+            }
+            .content-right {
+                margin-top: 40px;
+            }
+            header, main, footer {
+                padding: 20px 40px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+            nav {
+                gap: 18px;
+                flex-wrap: wrap;
+            }
