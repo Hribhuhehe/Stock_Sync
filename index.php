@@ -358,3 +358,93 @@ if ($currentUser) {
                 gap: 18px;
                 flex-wrap: wrap;
             }
+            .main-headline { font-size: 2.4rem; }
+            .sub-headline { font-size: 1.5rem; }
+            .description-paragraph { font-size: 1.2rem; }
+            header, main, footer { padding: 20px; }
+            .glass-card { padding: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">S</div>
+            <div class="logo-text">STOCKSYNC <span class="logo-tagline">| Universal Inventory System</span></div>
+        </div>
+        <nav>
+            <div class="nav-actions">
+                <a class="icon-btn avatar"
+                   href="<?php echo $currentUser ? $primaryLink : 'staff side/userlogin.php'; ?>"
+                   title="<?php echo $currentUser ? e($currentUser['name']) . ' - go to dashboard' : 'Sign in'; ?>"
+                   aria-label="Profile"></a>
+                <button class="icon-btn search" aria-label="Search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="glass-card">
+            <div class="content-left">
+                <h2 class="sub-headline">PERFECT MULTI-CHANNEL<br>STOCKSYNC</h2>
+                <h1 class="main-headline">ONE PLATFORM.<br>TOTAL CONTROL.</h1>
+                <div class="description-paragraph">
+                    <span>SEAMLESS SYNC.<br>UNMATCHED VISIBILITY.</span>
+                    <span>PREVENT OVERSELLING.<br>OPTIMIZE GROWTH.</span>
+                </div>
+
+                <?php if ($currentUser): ?>
+                    <p class="signed-in-note">
+                        Signed in as <strong><?php echo e($currentUser['name']); ?></strong>
+                        &middot; <?php echo e(role_label($currentUser['role'])); ?>
+                    </p>
+                <?php endif; ?>
+
+                <div class="cta-row">
+                    <a class="cta-btn" href="<?php echo $primaryLink; ?>">
+                        <?php echo $primaryLabel; ?>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+
+                    <?php if ($currentUser): ?>
+                        <a class="cta-btn secondary" href="<?php echo is_manager() ? 'admin side/admin-logout.php' : 'staff side/logout.php'; ?>">
+                            SIGN OUT
+                        </a>
+                    <?php else: ?>
+                        <a class="cta-btn secondary" href="admin side/admin-login.php">
+                            MANAGEMENT PORTAL
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <div class="content-right">
+                <!-- Recreated line art illustration using clean CSS/SVG structures -->
+                <svg class="illustration-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gold-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#c9a227" stop-opacity="1"/>
+                            <stop offset="100%" stop-color="#8a6d14" stop-opacity="0.9"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Central Warehouse Structure -->
+                    <g transform="translate(0, 20)">
+                        <path d="M 200,140 L 290,180 L 290,270 L 110,270 L 110,180 Z" fill="none" stroke="url(#gold-glow)" stroke-width="2.5"/>
+                        <path d="M 200,140 L 200,180 M 110,180 L 290,180" fill="none" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                        <!-- Garage Door/Boxes inside -->
+                        <rect x="150" y="210" width="100" height="60" fill="none" stroke="url(#gold-glow)" stroke-width="2"/>
+                        <rect x="160" y="235" width="22" height="22" fill="none" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                        <rect x="187" y="235" width="22" height="22" fill="none" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                        <rect x="173" y="213" width="22" height="22" fill="none" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Base Platform Ovals -->
+                    <ellipse cx="200" cy="305" rx="75" ry="15" fill="none" stroke="url(#gold-glow)" stroke-width="2" stroke-dasharray="4 2"/>
+                    <ellipse cx="200" cy="315" rx="90" ry="18" fill="none" stroke="url(#gold-glow)" stroke-width="1.5"/>
+
+                    <!-- Clock Asset right side -->
+                    <circle cx="310" cy="250" r="22" fill="rgba(255,255,255,0.9)" stroke="url(#gold-glow)" stroke-width="2"/>
