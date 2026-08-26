@@ -178,3 +178,93 @@ if ($currentUser) {
         .glass-card {
             background: var(--glass-bg);
             border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 60px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 30px 70px rgba(20, 20, 15, 0.10);
+        }
+
+        /* --- Left Content Area --- */
+        .content-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .sub-headline {
+            font-size: 2.2rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #3d3b30;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .main-headline {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            line-height: 1.1;
+            margin-bottom: 30px;
+        }
+
+        .description-paragraph {
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: #4a483c;
+            line-height: 1.4;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .description-paragraph span {
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .cta-btn {
+            align-self: flex-start;
+            background: linear-gradient(var(--gold-accent), var(--gold-deep));
+            border: 1px solid var(--gold-deep);
+            color: #ffffff;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-decoration: none;
+        }
+
+        .cta-btn:hover {
+            background: linear-gradient(var(--gold-deep), var(--gold-deep));
+            border-color: var(--gold-deep);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(201, 162, 39, 0.28);
+        }
+
+        /* Secondary button, same language as the main one but quieter.
+           Used for the second door into the system. */
+        .cta-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn.secondary {
+            background: #ffffff;
+            border-color: rgba(20, 20, 15, 0.15);
+            color: var(--text-dark);
+        }
