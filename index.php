@@ -448,3 +448,61 @@ if ($currentUser) {
 
                     <!-- Clock Asset right side -->
                     <circle cx="310" cy="250" r="22" fill="rgba(255,255,255,0.9)" stroke="url(#gold-glow)" stroke-width="2"/>
+                    <polyline points="310,236 310,250 320,255" fill="none" stroke="url(#gold-glow)" stroke-width="2"/>
+
+                    <!-- Connecting rays -->
+                    <line x1="200" y1="145" x2="235" y2="90" stroke="url(#gold-glow)" stroke-width="1" opacity="0.5" />
+                    <line x1="170" y1="160" x2="105" y2="120" stroke="url(#gold-glow)" stroke-width="1" opacity="0.5" />
+                    <line x1="150" y1="180" x2="60" y2="170" stroke="url(#gold-glow)" stroke-width="1" opacity="0.5" />
+                    <line x1="240" y1="165" x2="335" y2="125" stroke="url(#gold-glow)" stroke-width="1" opacity="0.5" />
+                    <line x1="260" y1="185" x2="370" y2="165" stroke="url(#gold-glow)" stroke-width="1" opacity="0.5" />
+
+                    <!-- Floating Node 1: Clipboard Top -->
+                    <g transform="translate(210, 30)">
+                        <rect x="0" y="0" width="50" height="65" rx="4" fill="rgba(201,162,39,0.10)" stroke="url(#gold-glow)" stroke-width="2"/>
+                        <line x1="10" y1="25" x2="40" y2="25" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                        <line x1="10" y1="35" x2="40" y2="35" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                        <line x1="10" y1="45" x2="40" y2="45" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                        <line x1="10" y1="55" x2="30" y2="55" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Floating Node 2: Global/Cart Left -->
+                    <g transform="translate(35, 135)">
+                        <rect x="0" y="0" width="45" height="45" rx="8" fill="rgba(201,162,39,0.10)" stroke="url(#gold-glow)" stroke-width="2"/>
+                        <circle cx="22" cy="20" r="10" fill="none" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                        <path d="M 12,20 L 32,20 M 22,10 A 15,10 0 0,0 22,30" fill="none" stroke="url(#gold-glow)" stroke-width="1"/>
+                    </g>
+
+                    <!-- Floating Node 3: Tree Left-Top -->
+                    <g transform="translate(95, 80)">
+                        <rect x="0" y="0" width="40" height="40" rx="8" fill="rgba(201,162,39,0.10)" stroke="url(#gold-glow)" stroke-width="2"/>
+                        <path d="M 20,32 L 20,25 M 20,25 L 12,20 M 20,25 L 28,20 M 20,20 L 20,10" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Floating Node 4: Shopping Bag Right-Top -->
+                    <g transform="translate(305, 85)">
+                        <rect x="0" y="0" width="40" height="40" rx="8" fill="rgba(201,162,39,0.10)" stroke="url(#gold-glow)" stroke-width="2"/>
+                        <path d="M 13,15 L 27,15 L 30,32 L 10,32 Z" fill="none" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Floating Node 5: Shopping Bag Far Right -->
+                    <g transform="translate(355, 135)">
+                        <rect x="0" y="0" width="40" height="40" rx="8" fill="rgba(201,162,39,0.10)" stroke="url(#gold-glow)" stroke-width="2"/>
+                        <path d="M 13,15 L 27,15 L 30,32 L 10,32 Z" fill="none" stroke="url(#gold-glow)" stroke-width="1.5"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <span>*Your Single Source of Truth for Inventory*.</span>
+        <span>
+            <a href="staff side/userlogin.php">Staff Portal</a>
+            &nbsp;&middot;&nbsp;
+            <a href="admin side/admin-login.php">Management Portal</a>
+        </span>
+    </footer>
+
+</body>
+</html>
