@@ -88,3 +88,32 @@ function api_require_admin() {
  * Blocks the endpoint unless the signed-in user is a Store Manager
  * (admins pass too). This guards the management operations from the
  * proposal: products, categories, suppliers, audits, restock orders
+ * and reports.
+ */
+function api_require_manager() {
+    api_require_login();
+
+    if (!is_manager()) {
+        json_error('Only a Store Manager can perform this action.', 403);
+    }
+}
+
+/**
+ * Makes sure the request used the expected HTTP method.
+ */
+function require_method($method) {
+    if ($_SERVER['REQUEST_METHOD'] !== $method) {
+        json_error('Invalid request method.', 405);
+    }
+}
+
+// Any uncaught database error becomes a clean JSON error instead of
+// an HTML fatal error that JavaScript cannot read.
+set_exception_handler(function ($e) {
+    error_log('StockSync API failure: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'The server could not complete the request.'
+    ]);
+});
