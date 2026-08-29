@@ -88,3 +88,91 @@ switch ($action) {
         log_activity('Category added', "$code - $name");
 
         json_ok(['id' => $newId, 'code' => $code], 'Category added successfully.');
+        break;
+
+    // ---- Update --------------------------------------------
+    case 'update':
+        require_method('POST');
+        api_require_manager();
+
+        $id          = (int)($input['id'] ?? 0);
+        $name        = trim($input['name'] ?? '');
+        $description = trim($input['description'] ?? '');
+        $status      = trim($input['status'] ?? 'Active');
+
+        if ($id <= 0) {
+            json_error('Invalid category.');
+        }
+        if ($name === '') {
+            json_error('Category name is required.');
+        }
+
+        // Keep products pointing at the right category if it was renamed.
+        $stmt = $conn->prepare("SELECT name FROM categories WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $old = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$old) {
+            json_error('Category not found.', 404);
+        }
+
+        $stmt = $conn->prepare("UPDATE categories SET name = ?, description = ?, status = ? WHERE id = ?");
+        $stmt->bind_param("sssi", $name, $description, $status, $id);
+        $stmt->execute();
+        $stmt->close();
+
+        if ($old['name'] !== $name) {
+            $stmt = $conn->prepare("UPDATE products SET category = ? WHERE category = ?");
+            $stmt->bind_param("ss", $name, $old['name']);
+            $stmt->execute();
+            $stmt->close();
+        }
+
+        log_activity('Category updated', $name);
+
+        json_ok(null, 'Category updated successfully.');
+        break;
+
+    // ---- Delete --------------------------------------------
+    case 'delete':
+        require_method('POST');
+        api_require_manager();
+
+        $id = (int)($input['id'] ?? 0);
+
+        $stmt = $conn->prepare("SELECT name FROM categories WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $category = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$category) {
+            json_error('Category not found.', 404);
+        }
+
+        // Refuse to delete a category that still has products in it.
+        $stmt = $conn->prepare("SELECT COUNT(*) AS c FROM products WHERE category = ?");
+        $stmt->bind_param("s", $category['name']);
+        $stmt->execute();
+        $count = $stmt->get_result()->fetch_assoc()['c'];
+        $stmt->close();
+
+        if ($count > 0) {
+            json_error("Cannot delete - $count product(s) still use this category.");
+        }
+
+        $stmt = $conn->prepare("DELETE FROM categories WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Category deleted', $category['name']);
+
+        json_ok(null, 'Category deleted successfully.');
+        break;
+
+    default:
+        json_error('Unknown action.');
+}
