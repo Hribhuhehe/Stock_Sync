@@ -88,3 +88,93 @@ switch ($action) {
         json_ok($product);
         break;
 
+    // ---- Create --------------------------------------------
+    case 'create':
+        require_method('POST');
+        api_require_manager();
+
+        $name         = trim($input['name'] ?? '');
+        $description  = trim($input['description'] ?? '');
+        $category     = trim($input['category'] ?? '');
+        $supplier     = trim($input['supplier'] ?? '');
+        $price        = (float)($input['price'] ?? 0);
+        $stock        = (int)($input['stock'] ?? 0);
+        $reorderLevel = (int)($input['reorder_level'] ?? 10);
+        $warehouse    = trim($input['warehouse'] ?? 'Warehouse A');
+
+        if ($name === '') {
+            json_error('Product name is required.');
+        }
+
+        if ($price < 0) {
+            json_error('Enter a valid price.');
+        }
+        if ($stock < 0) {
+            json_error('Enter a valid stock quantity.');
+        }
+
+        // The product code is generated here so it is always unique.
+        $code   = next_code('products', 'P');
+        $status = 'Active';
+
+        $stmt = $conn->prepare(
+            "INSERT INTO products (code, name, description, category, supplier, stock, reorder_level, warehouse, price, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->bind_param("sssssiisds", $code, $name, $description, $category, $supplier, $stock, $reorderLevel, $warehouse, $price, $status);
+        $stmt->execute();
+        $newId = $stmt->insert_id;
+        $stmt->close();
+
+        log_activity('Product added', "$code - $name");
+        check_low_stock($newId);
+
+        json_ok(['id' => $newId, 'code' => $code], 'Product added successfully.');
+        break;
+
+    // ---- Update --------------------------------------------
+    case 'update':
+        require_method('POST');
+        api_require_manager();
+
+        $id           = (int)($input['id'] ?? 0);
+        $name         = trim($input['name'] ?? '');
+        $description  = trim($input['description'] ?? '');
+        $category     = trim($input['category'] ?? '');
+        $supplier     = trim($input['supplier'] ?? '');
+        $price        = (float)($input['price'] ?? 0);
+        $stock        = (int)($input['stock'] ?? 0);
+        $reorderLevel = (int)($input['reorder_level'] ?? 10);
+        $warehouse    = trim($input['warehouse'] ?? 'Warehouse A');
+
+        if ($id <= 0) {
+            json_error('Invalid product.');
+        }
+        if ($name === '') {
+            json_error('Product name is required.');
+        }
+
+        $stmt = $conn->prepare('SELECT code, stock FROM products WHERE id = ?');
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $before = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$before) {
+            json_error('Product not found.', 404);
+        }
+
+        $stmt = $conn->prepare(
+            "UPDATE products
+             SET name = ?, description = ?, category = ?, supplier = ?, stock = ?, reorder_level = ?, warehouse = ?, price = ?
+             WHERE id = ?"
+        );
+        $stmt->bind_param("ssssiisdi", $name, $description, $category, $supplier, $stock, $reorderLevel, $warehouse, $price, $id);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Product updated', $name);
+        check_low_stock($id);
+        queue_inventory_change_notification(['name' => $name, 'code' => $before['code']], (int)$before['stock'], $stock);
+
+        json_ok(null, 'Product updated successfully.');
+        break;
