@@ -178,3 +178,84 @@ switch ($action) {
 
         json_ok(null, 'Product updated successfully.');
         break;
+
+    // ---- Update the operational part of a product record ----
+    // This is the Floor Staff "Update Product Record" use case.
+    // Price and cost are deliberately not editable here.
+    case 'update_record':
+        require_method('POST');
+        api_require_login();
+
+        $id           = (int)($input['id'] ?? 0);
+        $description  = trim($input['description'] ?? '');
+        $warehouse    = trim($input['warehouse'] ?? '');
+        $reorderLevel = (int)($input['reorder_level'] ?? 0);
+
+        if ($id <= 0) {
+            json_error('Invalid product.');
+        }
+        if ($reorderLevel < 0) {
+            json_error('Reorder level cannot be negative.');
+        }
+
+        $stmt = $conn->prepare("SELECT name FROM products WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $product = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$product) {
+            json_error('Product not found.', 404);
+        }
+
+        $stmt = $conn->prepare(
+            "UPDATE products SET description = ?, warehouse = ?, reorder_level = ? WHERE id = ?"
+        );
+        $stmt->bind_param("ssii", $description, $warehouse, $reorderLevel, $id);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Product record updated', $product['name']);
+        check_low_stock($id);
+
+        json_ok(null, 'Product record updated.');
+        break;
+
+    // ---- Delete --------------------------------------------
+    case 'delete':
+        require_method('POST');
+        api_require_manager();
+
+        $id = (int)($input['id'] ?? 0);
+
+        $stmt = $conn->prepare("SELECT code, name, image FROM products WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $product = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$product) {
+            json_error('Product not found.', 404);
+        }
+
+        // Remove the picture file too, so uploads do not pile up.
+        if (!empty($product['image'])) {
+            $imageFile = __DIR__ . '/../' . $product['image'];
+            if (is_file($imageFile)) {
+                unlink($imageFile);
+            }
+        }
+
+        $stmt = $conn->prepare("DELETE FROM products WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Product deleted', $product['code'] . ' - ' . $product['name']);
+
+        json_ok(null, 'Product deleted successfully.');
+        break;
+
+    default:
+        json_error('Unknown action.');
+}
