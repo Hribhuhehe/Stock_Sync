@@ -88,3 +88,70 @@ switch ($action) {
 
         if (!$product) {
             json_error('Product not found.', 404);
+        }
+
+        // Stock never goes below zero - same rule the page used before.
+        $current = (int)$product['stock'];
+        $newQty  = $type === 'in' ? $current + $qty : max(0, $current - $qty);
+
+        $conn->begin_transaction();
+
+        try {
+            $stmt = $conn->prepare("UPDATE products SET stock = ? WHERE id = ?");
+            $stmt->bind_param("ii", $newQty, $productId);
+            $stmt->execute();
+            $stmt->close();
+
+            $userId = $_SESSION['user_id'];
+            $stmt = $conn->prepare(
+                "INSERT INTO stock_movements (product_id, type, quantity, note, user_id) VALUES (?, ?, ?, ?, ?)"
+            );
+            $stmt->bind_param("isisi", $productId, $type, $qty, $note, $userId);
+            $stmt->execute();
+            $stmt->close();
+
+            $conn->commit();
+
+        } catch (Exception $ex) {
+            $conn->rollback();
+            json_error('Could not adjust the stock.');
+        }
+
+        log_activity('Stock adjusted', $product['name'] . " $type $qty (now $newQty)");
+        check_low_stock($productId);
+        queue_inventory_change_notification($product, $current, $newQty);
+
+        json_ok(['stock' => $newQty], 'Stock updated successfully.');
+        break;
+
+    // ---- Movement history ----------------------------------
+    case 'history':
+        api_require_login();
+
+        $productId = (int)($input['product_id'] ?? 0);
+
+        $stmt = $conn->prepare(
+            "SELECT m.*, u.name AS user_name
+             FROM stock_movements m
+             LEFT JOIN users u ON u.id = m.user_id
+             WHERE m.product_id = ?
+             ORDER BY m.id DESC
+             LIMIT 50"
+        );
+        $stmt->bind_param("i", $productId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        $moves = [];
+        while ($row = $result->fetch_assoc()) {
+            $row['created_label'] = date('M d, Y H:i', strtotime($row['created_at']));
+            $moves[] = $row;
+        }
+        $stmt->close();
+
+        json_ok($moves);
+        break;
+
+    default:
+        json_error('Unknown action.');
+}
