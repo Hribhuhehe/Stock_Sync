@@ -88,3 +88,93 @@ switch ($action) {
         api_require_login();
 
         $userId = $_SESSION['user_id'];
+
+        // Checkboxes arrive as true/false or "1"/"0".
+        $flag = function ($value) {
+            return ($value === true || $value === '1' || $value === 1 || $value === 'true') ? '1' : '0';
+        };
+
+        set_setting('notif_email',     $flag($input['email'] ?? '0'),     $userId);
+        set_setting('notif_low_stock', $flag($input['lowStock'] ?? '0'),  $userId);
+        set_setting('notif_orders',    $flag($input['orders'] ?? '0'),    $userId);
+        set_setting('notif_reports',   $flag($input['reports'] ?? '0'),   $userId);
+        set_setting('notif_suppliers', $flag($input['suppliers'] ?? '0'), $userId);
+
+        json_ok(null, 'Notification preferences saved');
+        break;
+
+    // ---- The signed-in user's own profile ------------------
+    case 'save_profile':
+        require_method('POST');
+        api_require_login();
+
+        $userId = $_SESSION['user_id'];
+        $name   = trim($input['name'] ?? '');
+        $email  = trim($input['email'] ?? '');
+        $phone  = trim($input['phone'] ?? '');
+
+        if ($name === '') {
+            json_error('Name is required.');
+        }
+        $emailProblem = check_email_allowed($email);
+        if ($emailProblem !== '') {
+            json_error($emailProblem);
+        }
+
+        $stmt = $conn->prepare("SELECT id FROM users WHERE email = ? AND id <> ?");
+        $stmt->bind_param("si", $email, $userId);
+        $stmt->execute();
+        $taken = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($taken) {
+            json_error('That email belongs to another user.');
+        }
+
+        $stmt = $conn->prepare("UPDATE users SET name = ?, email = ?, phone = ? WHERE id = ?");
+        $stmt->bind_param("sssi", $name, $email, $phone, $userId);
+        $stmt->execute();
+        $stmt->close();
+
+        set_setting('phone', $phone, $userId);
+
+        // Keep the name shown in the navbar up to date.
+        $_SESSION['user_name'] = $name;
+
+        log_activity('Profile updated', $email);
+
+        json_ok(null, 'Profile saved');
+        break;
+
+    // ---- Change own password -------------------------------
+    case 'change_password':
+        require_method('POST');
+        api_require_login();
+
+        $userId      = $_SESSION['user_id'];
+        $current     = $input['current_password'] ?? '';
+        $newPassword = $input['new_password'] ?? '';
+
+        if (strlen($newPassword) < 8) {
+            json_error('New password must be at least 8 characters long.');
+        }
+
+        $stmt = $conn->prepare("SELECT password FROM users WHERE id = ?");
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$row || !password_verify($current, $row['password'])) {
+            json_error('Your current password is not correct.');
+        }
+
+        $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+        $stmt = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
+        $stmt->bind_param("si", $hash, $userId);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Password changed', 'User #' . $userId);
+
