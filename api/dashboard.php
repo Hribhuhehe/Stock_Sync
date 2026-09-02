@@ -88,3 +88,76 @@ switch ($action) {
         );
 
         $points = [];
+        while ($row = $result->fetch_assoc()) {
+            $points[] = [
+                'date'      => $row['d'],
+                'stock_in'  => (int)$row['stock_in'],
+                'stock_out' => (int)$row['stock_out']
+            ];
+        }
+
+        json_ok($points);
+        break;
+
+    // ---- Floor Staff dashboard counters --------------------
+    case 'my_stats':
+        api_require_login();
+
+        $userId = $_SESSION['user_id'];
+
+        $totalProducts = $conn->query("SELECT COUNT(*) AS c FROM products")->fetch_assoc()['c'];
+        $lowStock      = $conn->query("SELECT COUNT(*) AS c FROM products WHERE stock <= reorder_level")->fetch_assoc()['c'];
+        $outOfStock    = $conn->query("SELECT COUNT(*) AS c FROM products WHERE stock <= 0")->fetch_assoc()['c'];
+        $totalUnits    = $conn->query("SELECT COALESCE(SUM(stock), 0) AS v FROM products")->fetch_assoc()['v'];
+
+        // Deliveries this person can receive right now
+        $awaiting = $conn->query(
+            "SELECT COUNT(*) AS c FROM restock_orders WHERE status IN ('Pending','Ordered')"
+        )->fetch_assoc()['c'];
+
+        // What this person has received recently
+        $stmt = $conn->prepare(
+            "SELECT COUNT(*) AS c FROM stock_movements
+             WHERE user_id = ? AND source = 'restock' AND type = 'in'"
+        );
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $myReceipts = $stmt->get_result()->fetch_assoc()['c'];
+        $stmt->close();
+
+        $stmt = $conn->prepare(
+            "SELECT COUNT(*) AS c FROM notifications
+             WHERE (user_id IS NULL OR user_id = ?) AND is_read = 0"
+        );
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $unread = $stmt->get_result()->fetch_assoc()['c'];
+        $stmt->close();
+
+        json_ok([
+            'totalProducts' => (int)$totalProducts,
+            'lowStock'      => (int)$lowStock,
+            'outOfStock'    => (int)$outOfStock,
+            'totalUnits'    => (int)$totalUnits,
+            'awaiting'      => (int)$awaiting,
+            'myReceipts'    => (int)$myReceipts,
+            'unread'        => (int)$unread
+        ]);
+        break;
+
+    default:
+        json_error('Unknown action.');
+}
+
+/**
+ * Friendly relative time for the activity feed.
+ */
+function activity_time_ago($timestamp) {
+    $diff = time() - strtotime($timestamp);
+
+    if ($diff < 60)    return 'Just now';
+    if ($diff < 3600)  return floor($diff / 60) . ' min ago';
+    if ($diff < 86400) return floor($diff / 3600) . ' hours ago';
+
+    return date('M d, Y', strtotime($timestamp));
+}
