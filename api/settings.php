@@ -178,3 +178,52 @@ switch ($action) {
 
         log_activity('Password changed', 'User #' . $userId);
 
+        json_ok(null, 'Password changed successfully');
+        break;
+
+    // ---- Reset this user's preferences ---------------------
+    case 'reset':
+        require_method('POST');
+        api_require_login();
+
+        $userId = $_SESSION['user_id'];
+
+        $stmt = $conn->prepare("DELETE FROM settings WHERE user_id = ?");
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Settings reset', 'User #' . $userId);
+
+        json_ok(null, 'Settings reset to default');
+        break;
+
+    // ---- Delete own account --------------------------------
+    case 'delete_account':
+        require_method('POST');
+        api_require_login();
+
+        $userId = $_SESSION['user_id'];
+
+        // The last remaining admin must not be able to delete
+        // themselves, or nobody could administer the system.
+        if (is_admin()) {
+            $adminCount = $conn->query("SELECT COUNT(*) AS c FROM users WHERE role = 'admin'")->fetch_assoc()['c'];
+            if ((int)$adminCount <= 1) {
+                json_error('You are the only administrator - this account cannot be deleted.');
+            }
+        }
+
+        $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $stmt->close();
+
+        logout_user();
+
+        json_ok(null, 'Account deleted');
+        break;
+
+    default:
+        json_error('Unknown action.');
+}
