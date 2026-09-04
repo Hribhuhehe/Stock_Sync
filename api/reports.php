@@ -178,3 +178,6 @@ function export_csv($conn, $type) {
     while ($row = $result->fetch_assoc()) {
         fputcsv($out, $row);
     }
+
+    fclose($out);
+}
