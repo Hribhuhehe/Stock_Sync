@@ -88,3 +88,64 @@ switch ($action) {
         $stmt->execute();
         $stmt->close();
 
+        json_ok(null, 'All notifications marked as read.');
+        break;
+
+    // ---- Delete one ----------------------------------------
+    case 'delete':
+        require_method('POST');
+        api_require_login();
+
+        $id = (int)($input['id'] ?? 0);
+
+        // Users may only remove their own notifications; an admin
+        // may also clear system-wide ones.
+        if (is_admin()) {
+            $stmt = $conn->prepare("DELETE FROM notifications WHERE id = ?");
+            $stmt->bind_param("i", $id);
+        } else {
+            $stmt = $conn->prepare("DELETE FROM notifications WHERE id = ? AND user_id = ?");
+            $stmt->bind_param("ii", $id, $userId);
+        }
+
+        $stmt->execute();
+        $stmt->close();
+
+        json_ok(null, 'Notification removed.');
+        break;
+
+    // ---- Clear the list ------------------------------------
+    case 'clear':
+        require_method('POST');
+        api_require_login();
+
+        if (is_admin()) {
+            $conn->query("DELETE FROM notifications");
+        } else {
+            $stmt = $conn->prepare("DELETE FROM notifications WHERE user_id = ?");
+            $stmt->bind_param("i", $userId);
+            $stmt->execute();
+            $stmt->close();
+        }
+
+        json_ok(null, 'Notifications cleared.');
+        break;
+
+    default:
+        json_error('Unknown action.');
+}
+
+/**
+ * Turns a timestamp into "10 minutes ago" style text,
+ * matching the labels the notification pages already showed.
+ */
+function time_ago($timestamp) {
+    $diff = time() - strtotime($timestamp);
+
+    if ($diff < 60)     return 'Just now';
+    if ($diff < 3600)   return floor($diff / 60) . ' minutes ago';
+    if ($diff < 86400)  return floor($diff / 3600) . ' hours ago';
+    if ($diff < 172800) return 'Yesterday';
+
+    return date('M d, Y', strtotime($timestamp));
+}
