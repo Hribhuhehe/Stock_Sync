@@ -88,3 +88,60 @@ function handle_product_image($conn) {
 
     if (!isset($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
         json_error('No image was uploaded.');
+    }
+
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/gif'  => 'gif',
+        'image/webp' => 'webp'
+    ];
+
+    $mimeType = mime_content_type($_FILES['image']['tmp_name']);
+
+    if (!isset($allowed[$mimeType])) {
+        json_error('Please choose a JPG, PNG, GIF or WEBP image.');
+    }
+
+    if ($_FILES['image']['size'] > 3 * 1024 * 1024) {
+        json_error('Image must be under 3MB.');
+    }
+
+    $uploadDir = __DIR__ . '/../uploads/products/';
+    $fileName  = 'product_' . $productId . '_' . time() . '.' . $allowed[$mimeType];
+
+    if (!move_uploaded_file($_FILES['image']['tmp_name'], $uploadDir . $fileName)) {
+        json_error('Could not save the uploaded image.');
+    }
+
+    // Paths are stored relative to the project root so both the admin
+    // side and the user side can build a correct URL from them.
+    $path = 'uploads/products/' . $fileName;
+
+    $stmt = $conn->prepare("SELECT image, name FROM products WHERE id = ?");
+    $stmt->bind_param("i", $productId);
+    $stmt->execute();
+    $product = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if (!$product) {
+        unlink($uploadDir . $fileName);
+        json_error('Product not found.', 404);
+    }
+
+    if (!empty($product['image'])) {
+        $oldFile = __DIR__ . '/../' . $product['image'];
+        if (is_file($oldFile)) {
+            unlink($oldFile);
+        }
+    }
+
+    $stmt = $conn->prepare("UPDATE products SET image = ? WHERE id = ?");
+    $stmt->bind_param("si", $path, $productId);
+    $stmt->execute();
+    $stmt->close();
+
+    log_activity('Product image updated', $product['name']);
+
+    json_ok(['path' => $path], 'Image uploaded');
+}
