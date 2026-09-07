@@ -178,3 +178,93 @@ switch ($action) {
             }
 
             // An empty box means "not counted yet", which is different from zero.
+            $raw = $entry['physical_count'] ?? '';
+            if ($raw === '' || $raw === null) {
+                $stmt = $conn->prepare(
+                    "UPDATE stock_audit_items SET physical_count = NULL, discrepancy = 0
+                     WHERE id = ? AND audit_id = ?"
+                );
+                $stmt->bind_param("ii", $itemId, $auditId);
+                $stmt->execute();
+                $stmt->close();
+                continue;
+            }
+
+            $physical = max(0, (int)$raw);
+            $note     = trim($entry['note'] ?? '');
+
+            // discrepancy = what is really there minus what we believed
+            $stmt = $conn->prepare(
+                "UPDATE stock_audit_items
+                 SET physical_count = ?, discrepancy = ? - system_count, note = ?
+                 WHERE id = ? AND audit_id = ?"
+            );
+            $stmt->bind_param("iisii", $physical, $physical, $note, $itemId, $auditId);
+            $stmt->execute();
+            $stmt->close();
+        }
+
+        // Refresh the headline discrepancy count.
+        $stmt = $conn->prepare(
+            "UPDATE stock_audits
+             SET discrepancies = (SELECT COUNT(*) FROM stock_audit_items
+                                  WHERE audit_id = ? AND physical_count IS NOT NULL AND discrepancy <> 0)
+             WHERE id = ?"
+        );
+        $stmt->bind_param("ii", $auditId, $auditId);
+        $stmt->execute();
+        $stmt->close();
+
+        json_ok(null, 'Counts saved.');
+        break;
+
+    // ---- Complete the audit ---------------------------------
+    // Step 10: the inventory is corrected to match the physical count.
+    case 'complete':
+        require_method('POST');
+        api_require_manager();
+
+        $auditId = (int)($input['audit_id'] ?? 0);
+
+        $stmt = $conn->prepare("SELECT id, code, status FROM stock_audits WHERE id = ?");
+        $stmt->bind_param("i", $auditId);
+        $stmt->execute();
+        $audit = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$audit) {
+            json_error('Audit not found.', 404);
+        }
+        if ($audit['status'] !== 'In Progress') {
+            json_error('This audit has already been closed.');
+        }
+
+        // Only lines that were actually counted are applied.
+        $stmt = $conn->prepare(
+            "SELECT id, product_id, product_name, system_count, physical_count, discrepancy
+             FROM stock_audit_items
+             WHERE audit_id = ? AND physical_count IS NOT NULL"
+        );
+        $stmt->bind_param("i", $auditId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        $counted = [];
+        while ($row = $result->fetch_assoc()) {
+            $counted[] = $row;
+        }
+        $stmt->close();
+
+        if (empty($counted)) {
+            json_error('Enter at least one physical count before completing the audit.');
+        }
+
+        $userId    = $_SESSION['user_id'];
+        $corrected = 0;
+
+        $conn->begin_transaction();
+
+        try {
+            foreach ($counted as $line) {
+                $difference = (int)$line['discrepancy'];
+
