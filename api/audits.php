@@ -88,3 +88,93 @@ switch ($action) {
         break;
 
     // ---- Start a new audit ----------------------------------
+    // Step 5 of the scenario: the system takes a snapshot of every
+    // product so the counts are compared against a fixed baseline.
+    case 'start':
+        require_method('POST');
+        api_require_manager();
+
+        // Only one audit may be open at a time, or counts get muddled.
+        $open = $conn->query("SELECT id, code FROM stock_audits WHERE status = 'In Progress' LIMIT 1")->fetch_assoc();
+        if ($open) {
+            json_error('Audit ' . $open['code'] . ' is still in progress. Finish or cancel it first.');
+        }
+
+        $note   = trim($input['note'] ?? '');
+        $code   = next_code('stock_audits', 'AUD');
+        $userId = $_SESSION['user_id'];
+
+        $conn->begin_transaction();
+
+        try {
+            $stmt = $conn->prepare("INSERT INTO stock_audits (code, performed_by, note) VALUES (?, ?, ?)");
+            $stmt->bind_param("sis", $code, $userId, $note);
+            $stmt->execute();
+            $auditId = $stmt->insert_id;
+            $stmt->close();
+
+            // Snapshot every product's current system count.
+            $result = $conn->query("SELECT id, name, stock FROM products ORDER BY id ASC");
+
+            $count = 0;
+            while ($product = $result->fetch_assoc()) {
+                $stmt = $conn->prepare(
+                    "INSERT INTO stock_audit_items (audit_id, product_id, product_name, system_count)
+                     VALUES (?, ?, ?, ?)"
+                );
+                $stmt->bind_param("iisi", $auditId, $product['id'], $product['name'], $product['stock']);
+                $stmt->execute();
+                $stmt->close();
+                $count++;
+            }
+
+            $stmt = $conn->prepare("UPDATE stock_audits SET total_items = ? WHERE id = ?");
+            $stmt->bind_param("ii", $count, $auditId);
+            $stmt->execute();
+            $stmt->close();
+
+            $conn->commit();
+
+        } catch (Exception $ex) {
+            $conn->rollback();
+            json_error('Could not start the audit. Please try again.');
+        }
+
+        log_activity('Stock audit started', $code . " covering $count products");
+
+        json_ok(['id' => $auditId, 'code' => $code, 'total_items' => $count], 'Audit ' . $code . ' started.');
+        break;
+
+    // ---- Save the physical counts ---------------------------
+    // Steps 6-8: the manager types what is on the shelf and the
+    // system works out each discrepancy.
+    case 'save_counts':
+        require_method('POST');
+        api_require_manager();
+
+        $auditId = (int)($input['audit_id'] ?? 0);
+        $counts  = $input['counts'] ?? [];   // [{item_id, physical_count, note}]
+
+        $stmt = $conn->prepare("SELECT id, code, status FROM stock_audits WHERE id = ?");
+        $stmt->bind_param("i", $auditId);
+        $stmt->execute();
+        $audit = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$audit) {
+            json_error('Audit not found.', 404);
+        }
+        if ($audit['status'] !== 'In Progress') {
+            json_error('This audit is closed and can no longer be edited.');
+        }
+        if (!is_array($counts) || empty($counts)) {
+            json_error('No counts were submitted.');
+        }
+
+        foreach ($counts as $entry) {
+            $itemId = (int)($entry['item_id'] ?? 0);
+            if ($itemId <= 0) {
+                continue;
+            }
+
+            // An empty box means "not counted yet", which is different from zero.
