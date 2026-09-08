@@ -268,3 +268,93 @@ switch ($action) {
             foreach ($counted as $line) {
                 $difference = (int)$line['discrepancy'];
 
+                if ($difference === 0 || !$line['product_id']) {
+                    continue;
+                }
+
+                $productStmt = $conn->prepare('SELECT code, name, stock FROM products WHERE id = ? FOR UPDATE');
+                $productStmt->bind_param('i', $line['product_id']);
+                $productStmt->execute();
+                $changedProduct = $productStmt->get_result()->fetch_assoc();
+                $productStmt->close();
+                if (!$changedProduct) continue;
+
+                // The shelf is the truth - correct the database to match.
+                $stmt = $conn->prepare("UPDATE products SET stock = ? WHERE id = ?");
+                $stmt->bind_param("ii", $line['physical_count'], $line['product_id']);
+                $stmt->execute();
+                $stmt->close();
+
+                // Record the correction so the history explains itself.
+                $type   = $difference > 0 ? 'in' : 'out';
+                $amount = abs($difference);
+                $source = 'audit';
+                $note   = 'Audit ' . $audit['code'] . ' correction (system ' . $line['system_count']
+                        . ' -> counted ' . $line['physical_count'] . ')';
+
+                $stmt = $conn->prepare(
+                    "INSERT INTO stock_movements (product_id, type, source, quantity, note, user_id)
+                     VALUES (?, ?, ?, ?, ?, ?)"
+                );
+                $stmt->bind_param("issisi", $line['product_id'], $type, $source, $amount, $note, $userId);
+                $stmt->execute();
+                $stmt->close();
+
+                $corrected++;
+                $stockEmailChanges[] = [$changedProduct, (int)$changedProduct['stock'], (int)$line['physical_count']];
+            }
+
+            $completed = 'Completed';
+            $stmt = $conn->prepare("UPDATE stock_audits SET status = ?, completed_at = NOW() WHERE id = ?");
+            $stmt->bind_param("si", $completed, $auditId);
+            $stmt->execute();
+            $stmt->close();
+
+            $conn->commit();
+
+        } catch (Exception $ex) {
+            $conn->rollback();
+            json_error('Could not complete the audit. Please try again.');
+        }
+
+        log_activity('Stock audit completed', $audit['code'] . " - $corrected product(s) corrected");
+        add_notification('info', 'Stock Audit Completed',
+            'Audit ' . $audit['code'] . ' is finished. ' . $corrected . ' product(s) were corrected.');
+
+        // Any product now below its threshold should alert.
+        foreach ($counted as $line) {
+            if ($line['product_id']) {
+                check_low_stock($line['product_id']);
+            }
+        }
+        foreach ($stockEmailChanges ?? [] as $change) {
+            queue_inventory_change_notification($change[0], $change[1], $change[2]);
+        }
+
+        json_ok(['corrected' => $corrected], 'Audit completed. ' . $corrected . ' product(s) corrected.');
+        break;
+
+    // ---- Cancel ---------------------------------------------
+    case 'cancel':
+        require_method('POST');
+        api_require_manager();
+
+        $auditId = (int)($input['audit_id'] ?? 0);
+
+        $stmt = $conn->prepare("SELECT code, status FROM stock_audits WHERE id = ?");
+        $stmt->bind_param("i", $auditId);
+        $stmt->execute();
+        $audit = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$audit) {
+            json_error('Audit not found.', 404);
+        }
+        if ($audit['status'] !== 'In Progress') {
+            json_error('Only an audit in progress can be cancelled.');
+        }
+
+        $cancelled = 'Cancelled';
+        $stmt = $conn->prepare("UPDATE stock_audits SET status = ?, completed_at = NOW() WHERE id = ?");
+        $stmt->bind_param("si", $cancelled, $auditId);
+        $stmt->execute();
