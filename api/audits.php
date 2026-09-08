@@ -358,3 +358,43 @@ switch ($action) {
         $stmt = $conn->prepare("UPDATE stock_audits SET status = ?, completed_at = NOW() WHERE id = ?");
         $stmt->bind_param("si", $cancelled, $auditId);
         $stmt->execute();
+        $stmt->close();
+
+        log_activity('Stock audit cancelled', $audit['code']);
+
+        json_ok(null, 'Audit cancelled. No stock was changed.');
+        break;
+
+    // ---- Delete ---------------------------------------------
+    case 'delete':
+        require_method('POST');
+        api_require_manager();
+
+        $auditId = (int)($input['audit_id'] ?? 0);
+
+        $stmt = $conn->prepare("SELECT code, status FROM stock_audits WHERE id = ?");
+        $stmt->bind_param("i", $auditId);
+        $stmt->execute();
+        $audit = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$audit) {
+            json_error('Audit not found.', 404);
+        }
+        if ($audit['status'] === 'Completed') {
+            json_error('A completed audit is a permanent record and cannot be deleted.');
+        }
+
+        $stmt = $conn->prepare("DELETE FROM stock_audits WHERE id = ?");
+        $stmt->bind_param("i", $auditId);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Stock audit deleted', $audit['code']);
+
+        json_ok(null, 'Audit deleted.');
+        break;
+
+    default:
+        json_error('Unknown action.');
+}
