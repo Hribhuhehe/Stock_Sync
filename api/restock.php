@@ -88,3 +88,93 @@ switch ($action) {
         $order = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
+        if (!$order) {
+            json_error('Restock order not found.', 404);
+        }
+
+        $stmt = $conn->prepare(
+            "SELECT ri.*, p.code AS product_code, p.stock AS current_stock
+             FROM restock_order_items ri
+             LEFT JOIN products p ON p.id = ri.product_id
+             WHERE ri.restock_order_id = ?"
+        );
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        $items = [];
+        while ($row = $result->fetch_assoc()) {
+            $items[] = $row;
+        }
+        $stmt->close();
+
+        $order['items'] = $items;
+
+        json_ok($order);
+        break;
+
+    // ---- Which products need reordering? --------------------
+    // Feeds the "raise an order from the low stock list" shortcut.
+    case 'suggest':
+        api_require_manager();
+
+        $result = $conn->query(
+            "SELECT id, code, name, supplier, stock, reorder_level, cost_price, price,
+                    GREATEST(reorder_level * 2 - stock, 1) AS suggested_quantity
+             FROM products
+             WHERE stock <= reorder_level
+             ORDER BY (stock - reorder_level) ASC"
+        );
+
+        $rows = [];
+        while ($row = $result->fetch_assoc()) {
+            $rows[] = $row;
+        }
+
+        json_ok($rows);
+        break;
+
+    // ---- Create a restock order -----------------------------
+    case 'create':
+        require_method('POST');
+        api_require_manager();
+
+        $supplierId   = (int)($input['supplier_id'] ?? 0);
+        $expectedDate = trim($input['expected_date'] ?? '');
+        $note         = trim($input['note'] ?? '');
+        $items        = $input['items'] ?? [];
+
+        if ($supplierId <= 0) {
+            json_error('Please choose a supplier.');
+        }
+        if (!is_array($items) || empty($items)) {
+            json_error('Please add at least one product to the order.');
+        }
+
+        $stmt = $conn->prepare("SELECT id, name FROM suppliers WHERE id = ?");
+        $stmt->bind_param("i", $supplierId);
+        $stmt->execute();
+        $supplier = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$supplier) {
+            json_error('Supplier not found.', 404);
+        }
+
+        // Costs come from the products table, never from the browser.
+        $lines = [];
+        $total = 0;
+
+        foreach ($items as $item) {
+            $productId = (int)($item['product_id'] ?? 0);
+            $quantity  = (int)($item['quantity'] ?? 0);
+
+            if ($productId <= 0 || $quantity <= 0) {
+                continue;
+            }
+
+            $stmt = $conn->prepare("SELECT id, name, cost_price, price FROM products WHERE id = ?");
+            $stmt->bind_param("i", $productId);
+            $stmt->execute();
+            $product = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
