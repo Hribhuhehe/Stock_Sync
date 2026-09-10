@@ -268,3 +268,93 @@ switch ($action) {
 
         // Received stock has already been added, so it cannot be reopened.
         if ($order['status'] === 'Received') {
+            json_error('This order has already been received and cannot be changed.');
+        }
+
+        $stmt = $conn->prepare("UPDATE restock_orders SET status = ? WHERE id = ?");
+        $stmt->bind_param("si", $newStatus, $id);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Restock order updated', $order['code'] . ' set to ' . $newStatus);
+
+        json_ok(null, 'Restock order updated.');
+        break;
+
+    // ---- Receive the goods (this is what raises stock) -------
+    // Floor Staff are allowed to do this - it is their use case.
+    case 'receive':
+        require_method('POST');
+        api_require_login();
+
+        $id       = (int)($input['id'] ?? 0);
+        $received = $input['received'] ?? [];   // [{item_id, quantity}]
+
+        $stmt = $conn->prepare("SELECT code, status, supplier_name FROM restock_orders WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $order = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$order) {
+            json_error('Restock order not found.', 404);
+        }
+
+        if ($order['status'] === 'Received') {
+            json_error('This order has already been received.');
+        }
+
+        if ($order['status'] === 'Cancelled') {
+            json_error('A cancelled order cannot be received.');
+        }
+
+        // Read the lines so quantities can be checked against the order.
+        $stmt = $conn->prepare("SELECT id, product_id, product_name, quantity_ordered FROM restock_order_items WHERE restock_order_id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        $lines = [];
+        while ($row = $result->fetch_assoc()) {
+            $lines[(int)$row['id']] = $row;
+        }
+        $stmt->close();
+
+        // Build what is actually being received. If the page sent
+        // nothing, assume the full ordered quantity arrived.
+        $toReceive = [];
+
+        if (is_array($received) && !empty($received)) {
+            foreach ($received as $entry) {
+                $itemId   = (int)($entry['item_id'] ?? 0);
+                $quantity = (int)($entry['quantity'] ?? 0);
+
+                if (!isset($lines[$itemId]) || $quantity <= 0) {
+                    continue;
+                }
+                if ($quantity > (int)$lines[$itemId]['quantity_ordered']) {
+                    json_error('You cannot receive more than was ordered for ' . $lines[$itemId]['product_name'] . '.');
+                }
+
+                $toReceive[$itemId] = $quantity;
+            }
+        } else {
+            foreach ($lines as $itemId => $line) {
+                $toReceive[$itemId] = (int)$line['quantity_ordered'];
+            }
+        }
+
+        if (empty($toReceive)) {
+            json_error('Please enter the quantities you received.');
+        }
+
+        $userId = $_SESSION['user_id'];
+
+        $conn->begin_transaction();
+
+        try {
+            foreach ($toReceive as $itemId => $quantity) {
+                $line = $lines[$itemId];
+
+                $stmt = $conn->prepare("UPDATE restock_order_items SET quantity_received = ? WHERE id = ?");
+                $stmt->bind_param("ii", $quantity, $itemId);
