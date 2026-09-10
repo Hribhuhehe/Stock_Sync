@@ -178,3 +178,93 @@ switch ($action) {
             $stmt->execute();
             $product = $stmt->get_result()->fetch_assoc();
             $stmt->close();
+
+            if (!$product) {
+                json_error('One of the chosen products no longer exists.', 404);
+            }
+
+            // Fall back to the selling price when no cost price is set.
+            $unitCost = (float)$product['cost_price'] > 0
+                ? (float)$product['cost_price']
+                : (float)$product['price'];
+
+            $subtotal = $unitCost * $quantity;
+            $total   += $subtotal;
+
+            $lines[] = [
+                'id'       => (int)$product['id'],
+                'name'     => $product['name'],
+                'quantity' => $quantity,
+                'cost'     => $unitCost,
+                'subtotal' => $subtotal
+            ];
+        }
+
+        if (empty($lines)) {
+            json_error('Please add at least one product with a quantity.');
+        }
+
+        $code      = next_code('restock_orders', 'RO');
+        $status    = 'Pending';
+        $createdBy = $_SESSION['user_id'];
+        $expected  = $expectedDate !== '' ? $expectedDate : null;
+
+        $conn->begin_transaction();
+
+        try {
+            $stmt = $conn->prepare(
+                "INSERT INTO restock_orders (code, supplier_id, supplier_name, status, total_cost, expected_date, note, created_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            );
+            $stmt->bind_param("sissdssi", $code, $supplierId, $supplier['name'], $status, $total, $expected, $note, $createdBy);
+            $stmt->execute();
+            $orderId = $stmt->insert_id;
+            $stmt->close();
+
+            foreach ($lines as $line) {
+                $stmt = $conn->prepare(
+                    "INSERT INTO restock_order_items (restock_order_id, product_id, product_name, quantity_ordered, unit_cost, subtotal)
+                     VALUES (?, ?, ?, ?, ?, ?)"
+                );
+                $stmt->bind_param("iisidd", $orderId, $line['id'], $line['name'], $line['quantity'], $line['cost'], $line['subtotal']);
+                $stmt->execute();
+                $stmt->close();
+            }
+
+            $conn->commit();
+
+        } catch (Exception $ex) {
+            $conn->rollback();
+            json_error('Could not create the restock order. Please try again.');
+        }
+
+        log_activity('Restock order raised', "$code to " . $supplier['name']);
+        add_notification('order', 'Restock Order Raised', "Order $code has been raised to " . $supplier['name'] . '.');
+
+        json_ok(['id' => $orderId, 'code' => $code], 'Restock order ' . $code . ' created.');
+        break;
+
+    // ---- Move it along the workflow -------------------------
+    case 'update_status':
+        require_method('POST');
+        api_require_manager();
+
+        $id        = (int)($input['id'] ?? 0);
+        $newStatus = trim($input['status'] ?? '');
+
+        if (!in_array($newStatus, ['Pending', 'Ordered', 'Cancelled'], true)) {
+            json_error('Status must be Pending, Ordered or Cancelled.');
+        }
+
+        $stmt = $conn->prepare("SELECT code, status FROM restock_orders WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $order = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$order) {
+            json_error('Restock order not found.', 404);
+        }
+
+        // Received stock has already been added, so it cannot be reopened.
+        if ($order['status'] === 'Received') {
