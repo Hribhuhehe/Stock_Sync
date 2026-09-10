@@ -358,3 +358,93 @@ switch ($action) {
 
                 $stmt = $conn->prepare("UPDATE restock_order_items SET quantity_received = ? WHERE id = ?");
                 $stmt->bind_param("ii", $quantity, $itemId);
+                $stmt->execute();
+                $stmt->close();
+
+                if (!$line['product_id']) {
+                    continue;
+                }
+
+                $productStmt = $conn->prepare('SELECT code, name, stock FROM products WHERE id = ? FOR UPDATE');
+                $productStmt->bind_param('i', $line['product_id']);
+                $productStmt->execute();
+                $changedProduct = $productStmt->get_result()->fetch_assoc();
+                $productStmt->close();
+                if (!$changedProduct) {
+                    throw new RuntimeException('A restock product no longer exists.');
+                }
+
+                // Goods in - the stock goes UP.
+                $stmt = $conn->prepare("UPDATE products SET stock = stock + ? WHERE id = ?");
+                $stmt->bind_param("ii", $quantity, $line['product_id']);
+                $stmt->execute();
+                $stmt->close();
+
+                // Defer queue insertion until after commit below.
+                $stockEmailChanges[] = [$changedProduct, (int)$changedProduct['stock'], (int)$changedProduct['stock'] + $quantity];
+
+                $note   = 'Received on ' . $order['code'];
+                $type   = 'in';
+                $source = 'restock';
+                $stmt = $conn->prepare(
+                    "INSERT INTO stock_movements (product_id, type, source, quantity, note, user_id)
+                     VALUES (?, ?, ?, ?, ?, ?)"
+                );
+                $stmt->bind_param("issisi", $line['product_id'], $type, $source, $quantity, $note, $userId);
+                $stmt->execute();
+                $stmt->close();
+            }
+
+            $receivedStatus = 'Received';
+            $stmt = $conn->prepare("UPDATE restock_orders SET status = ?, received_by = ?, received_at = NOW() WHERE id = ?");
+            $stmt->bind_param("sii", $receivedStatus, $userId, $id);
+            $stmt->execute();
+            $stmt->close();
+
+            $conn->commit();
+
+        } catch (Exception $ex) {
+            $conn->rollback();
+            json_error('Could not record the delivery. Please try again.');
+        }
+
+        log_activity('Stock received', $order['code'] . ' from ' . $order['supplier_name']);
+        add_notification('success', 'Stock Received', 'Restock order ' . $order['code'] . ' has been received into stock.');
+        foreach ($stockEmailChanges ?? [] as $change) {
+            queue_inventory_change_notification($change[0], $change[1], $change[2]);
+        }
+
+        json_ok(null, 'Stock from ' . $order['code'] . ' has been received.');
+        break;
+
+    // ---- Delete ---------------------------------------------
+    case 'delete':
+        require_method('POST');
+        api_require_manager();
+
+        $id = (int)($input['id'] ?? 0);
+
+        $stmt = $conn->prepare("SELECT code, status FROM restock_orders WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $order = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$order) {
+            json_error('Restock order not found.', 404);
+        }
+
+        // Deleting a received order would leave the stock unexplained.
+        if ($order['status'] === 'Received') {
+            json_error('A received order cannot be deleted, because its stock is already counted.');
+        }
+
+        $stmt = $conn->prepare("DELETE FROM restock_orders WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('Restock order deleted', $order['code']);
+
+        json_ok(null, 'Restock order deleted.');
+        break;
