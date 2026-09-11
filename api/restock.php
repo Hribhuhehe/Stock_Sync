@@ -448,3 +448,7 @@ switch ($action) {
 
         json_ok(null, 'Restock order deleted.');
         break;
+
+    default:
+        json_error('Unknown action.');
+}
