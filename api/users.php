@@ -178,3 +178,18 @@ switch ($action) {
 
         if (!$user) {
             json_error('User not found.', 404);
+        }
+
+        $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $stmt->close();
+
+        log_activity('User deleted', $user['email']);
+
+        json_ok(null, 'User deleted successfully.');
+        break;
+
+    default:
+        json_error('Unknown action.');
+}
