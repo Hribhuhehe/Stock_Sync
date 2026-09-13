@@ -88,3 +88,93 @@ body{
 
 body::before{
    content:'';
+   position:absolute;
+   width:400px;
+   height:400px;
+   background:#f4c20d;
+   border-radius:50%;
+   top:-150px;
+   left:-150px;
+   opacity:0.08;
+}
+
+
+body::after{
+   content:'';
+   position:absolute;
+   width:350px;
+   height:350px;
+   background:#f4c20d;
+   border-radius:50%;
+   bottom:-120px;
+   right:-120px;
+   opacity:0.08;
+}
+
+
+/* Login Card */
+
+
+.login-card{
+   position:relative;
+   z-index:1;
+   width:450px;
+   background:#232937;
+   border-radius:25px;
+   padding:40px;
+   box-shadow:0 10px 30px rgba(0,0,0,.35);
+   border:1px solid #2f3646;
+}
+
+
+/* Admin Badge */
+
+
+.admin-badge{
+   width:90px;
+   height:90px;
+   margin:auto;
+   background:#f4c20d1a;
+   color:#f4c20d;
+   border:3px solid #f4c20d;
+   border-radius:50%;
+   display:flex;
+   justify-content:center;
+   align-items:center;
+   font-size:36px;
+}
+
+
+/* Logo */
+
+
+.logo{
+   text-align:center;
+   margin-top:20px;
+   margin-bottom:25px;
+}
+
+
+.logo h1{
+   color:#f4c20d;
+   font-size:34px;
+}
+
+
+.logo p{
+   color:#8b93a7;
+   margin-top:5px;
+}
+
+
+.logo span{
+   display:inline-block;
+   margin-top:10px;
+   background:#f4c20d;
+   color:#222;
+   font-size:11px;
+   font-weight:700;
+   letter-spacing:1px;
+   padding:4px 12px;
+   border-radius:20px;
+   text-transform:uppercase;
