@@ -178,3 +178,93 @@ body::after{
    padding:4px 12px;
    border-radius:20px;
    text-transform:uppercase;
+}
+
+
+/* Form */
+
+
+.form-group{
+   margin-bottom:20px;
+}
+
+
+.form-group label{
+   display:block;
+   margin-bottom:8px;
+   font-weight:600;
+   color:#c7cddb;
+}
+
+
+.input-box{
+   position:relative;
+}
+
+
+.input-box i{
+   position:absolute;
+   left:15px;
+   top:15px;
+   color:#8b93a7;
+}
+
+
+.input-box input{
+   width:100%;
+   padding:14px 14px 14px 45px;
+   border:1px solid #3a4256;
+   border-radius:12px;
+   outline:none;
+   font-size:15px;
+   background:#1a1f2b;
+   color:#f1f3f8;
+}
+
+
+.input-box input::placeholder{
+   color:#5c6478;
+}
+
+
+.input-box input:focus{
+   border-color:#f4c20d;
+}
+
+
+/* Options */
+
+
+.options{
+   display:flex;
+   justify-content:space-between;
+   align-items:center;
+   margin-bottom:25px;
+   font-size:14px;
+   color:#c7cddb;
+}
+
+
+.options a{
+   text-decoration:none;
+   color:#f4c20d;
+   font-weight:600;
+}
+
+
+/* Button */
+
+
+.login-btn{
+   width:100%;
+   padding:14px;
+   border:none;
+   border-radius:12px;
+   background:#f4c20d;
+   color:#222;
+   font-size:16px;
+   font-weight:bold;
+   cursor:pointer;
+   transition:.3s;
+}
+
