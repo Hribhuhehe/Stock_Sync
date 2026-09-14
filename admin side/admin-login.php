@@ -358,3 +358,93 @@ body::after{
 }
 
 
+}
+
+
+</style>
+</head>
+<body>
+
+
+<div class="login-card">
+
+
+   <!-- Admin Badge -->
+
+
+   <div class="admin-badge">
+       <i class="fas fa-user-shield"></i>
+   </div>
+
+
+   <!-- Logo -->
+
+
+   <div class="logo">
+       <h1>StockSync</h1>
+       <p>Inventory Management System</p>
+       <span>Management Portal</span>
+   </div>
+
+
+   <!-- Notice -->
+
+
+   <div class="notice">
+       <i class="fas fa-triangle-exclamation"></i>
+       <span>For Administrators and Store Managers only. Floor Staff should use the staff portal. All login attempts are logged.</span>
+   </div>
+
+
+   <!-- Error message -->
+
+
+   <?php if ($error !== ''): ?>
+   <div class="error-box">
+       <i class="fas fa-circle-exclamation"></i>
+       <span><?php echo e($error); ?></span>
+   </div>
+   <?php endif; ?>
+
+
+   <!-- Login Form -->
+
+
+   <form action="admin-login.php" method="POST">
+
+
+       <div class="form-group">
+
+
+           <label>Email Address</label>
+
+
+           <div class="input-box">
+               <i class="fas fa-user-shield"></i>
+
+
+               <input type="email"
+                      name="email"
+                      value="<?php echo e($_POST['email'] ?? ''); ?>"
+                      placeholder="Enter your email"
+                      required>
+           </div>
+
+
+       </div>
+
+
+       <div class="form-group">
+
+
+           <label>Password</label>
+
+
+           <div class="input-box">
+               <i class="fas fa-lock"></i>
+
+
+               <input type="password"
+                      name="password"
+                      placeholder="Enter your password"
+                      required>
