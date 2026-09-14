@@ -268,3 +268,93 @@ body::after{
    transition:.3s;
 }
 
+
+.login-btn:hover{
+   background:#e5b400;
+}
+
+
+/* Notice */
+
+
+.notice{
+   display:flex;
+   align-items:flex-start;
+   gap:10px;
+   background:#f4c20d0f;
+   border:1px solid #f4c20d33;
+   border-radius:12px;
+   padding:12px 14px;
+   margin-bottom:25px;
+   color:#c7cddb;
+   font-size:13px;
+}
+
+
+.notice i{
+   color:#f4c20d;
+   margin-top:2px;
+}
+
+
+/* Error message */
+
+
+.error-box{
+   display:flex;
+   align-items:flex-start;
+   gap:10px;
+   background:#dc26261a;
+   border:1px solid #dc262655;
+   border-radius:12px;
+   padding:12px 14px;
+   margin-bottom:20px;
+   color:#fca5a5;
+   font-size:13px;
+}
+
+
+.error-box i{
+   color:#dc2626;
+   margin-top:2px;
+}
+
+
+/* Back link */
+
+
+.register{
+   text-align:center;
+   margin-top:20px;
+   color:#8b93a7;
+   font-size:14px;
+}
+
+
+.register a{
+   text-decoration:none;
+   color:#f4c20d;
+   font-weight:bold;
+}
+
+
+/* Footer */
+
+
+.footer{
+   text-align:center;
+   margin-top:20px;
+   color:#5c6478;
+   font-size:13px;
+}
+
+
+@media(max-width:500px){
+
+
+.login-card{
+   width:100%;
+   padding:30px;
+}
+
+
