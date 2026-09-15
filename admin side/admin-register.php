@@ -1,0 +1,90 @@
+<?php
+session_start();
+require_once '../includes/db.php';
+require_once '../includes/auth.php';
+require_once '../includes/helpers.php';
+
+// 1. Handle the registration form
+$error   = "";
+$success = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $name            = trim($_POST['name'] ?? '');
+    $email           = trim($_POST['email'] ?? '');
+    $password        = $_POST['password'] ?? '';
+    $confirmPassword = $_POST['confirmPassword'] ?? '';
+
+    if ($name === '' || $email === '' || $password === '') {
+        $error = "Please fill in all the required fields.";
+
+    } elseif (($emailProblem = check_email_allowed($email)) !== '') {
+        $error = $emailProblem;
+
+    } elseif (strlen($password) < 8) {
+        $error = "Password must be at least 8 characters long.";
+
+    } elseif ($password !== $confirmPassword) {
+        $error = "Passwords do not match. Please try again.";
+
+    } else {
+        // Make sure the email is not already registered.
+        $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $exists = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($exists) {
+            $error = "That email is already registered.";
+        } else {
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $role = 'admin';
+
+            $stmt = $conn->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)");
+            $stmt->bind_param("ssss", $name, $email, $hash, $role);
+
+            if ($stmt->execute()) {
+                $stmt->close();
+                log_activity('Admin registered', $email . ' created an admin account');
+                $success = "Admin account created successfully. You can now sign in.";
+            } else {
+                $stmt->close();
+                $error = "Could not create the account. Please try again.";
+            }
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockSync Admin Register</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#1a1f2b;
+    padding:20px;
+}
+
+/* Background Shapes */
+
+body::before{
+    content:'';
+    position:absolute;
+    width:400px;
