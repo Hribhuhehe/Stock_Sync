@@ -448,3 +448,59 @@ body::after{
                       name="password"
                       placeholder="Enter your password"
                       required>
+           </div>
+
+
+       </div>
+
+
+       <div class="options">
+
+
+           <label>
+               <input type="checkbox" name="remember">
+               Remember Me
+           </label>
+
+
+           <a href="../staff side/forgot-password.php">Forgot Password?</a>
+
+
+       </div>
+
+
+       <button type="submit" class="login-btn">
+           Sign In
+       </button>
+
+
+   </form>
+
+
+   <div class="register">
+       Need an admin account?
+       <a href="admin-register.php">Register</a>
+   </div>
+
+
+   <div class="register">
+       Floor Staff?
+       <a href="../staff side/userlogin.php">Go to Staff Portal</a>
+   </div>
+
+
+   <div class="register">
+       <a href="../index.php">&larr; Back to Home</a>
+   </div>
+
+
+   <div class="footer">
+       © 2026 StockSync. All Rights Reserved.
+   </div>
+
+
+</div>
+
+
+</body>
+</html>
