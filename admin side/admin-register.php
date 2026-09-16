@@ -178,3 +178,93 @@ body::after{
     display:block;
     margin-bottom:8px;
     font-weight:600;
+    color:#c7cddb;
+}
+
+.input-box{
+    position:relative;
+}
+
+.input-box i{
+    position:absolute;
+    left:15px;
+    top:15px;
+    color:#8b93a7;
+}
+
+.input-box input{
+    width:100%;
+    padding:14px 14px 14px 45px;
+    border:1px solid #3a4256;
+    border-radius:12px;
+    outline:none;
+    font-size:15px;
+    background:#1a1f2b;
+    color:#f1f3f8;
+}
+
+.input-box input::placeholder{
+    color:#5c6478;
+}
+
+.input-box input:focus{
+    border-color:#f4c20d;
+}
+
+.hint{
+    margin-top:6px;
+    font-size:12px;
+    color:#5c6478;
+}
+
+/* Button */
+
+.login-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#f4c20d;
+    color:#222;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+    margin-top:5px;
+}
+
+.login-btn:hover{
+    background:#e5b400;
+}
+
+/* Notice */
+
+.notice{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:#f4c20d0f;
+    border:1px solid #f4c20d33;
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:25px;
+    color:#c7cddb;
+    font-size:13px;
+}
+
+.notice i{
+    color:#f4c20d;
+    margin-top:2px;
+}
+
+/* Messages */
+
+.error-box,
+.success-box{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:20px;
+    font-size:13px;
