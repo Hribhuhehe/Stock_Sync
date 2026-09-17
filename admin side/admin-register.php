@@ -358,3 +358,93 @@ body::after{
     <div class="error-box">
         <i class="fas fa-circle-exclamation"></i>
         <span><?php echo e($error); ?></span>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($success !== ''): ?>
+    <div class="success-box">
+        <i class="fas fa-circle-check"></i>
+        <span><?php echo e($success); ?></span>
+    </div>
+    <?php endif; ?>
+
+    <!-- Register Form -->
+
+    <form action="admin-register.php" method="POST">
+
+        <div class="form-group">
+
+            <label>Full Name</label>
+
+            <div class="input-box">
+                <i class="fas fa-user"></i>
+
+                <input type="text"
+                       name="name"
+                       value="<?php echo e($_POST['name'] ?? ''); ?>"
+                       placeholder="Enter your full name"
+                       required>
+            </div>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Email Address</label>
+
+            <div class="input-box">
+                <i class="fas fa-envelope"></i>
+
+                <input type="email"
+                       name="email"
+                       value="<?php echo e($_POST['email'] ?? ''); ?>"
+                       placeholder="Enter your email"
+                       required>
+            </div>
+            <div class="hint">Use a Gmail, Outlook, Yahoo, iCloud or other well-known email provider.</div>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Password</label>
+
+            <div class="input-box">
+                <i class="fas fa-lock"></i>
+
+                <input type="password"
+                       name="password"
+                       placeholder="Create a password"
+                       required>
+            </div>
+
+            <div class="hint">Use at least 8 characters.</div>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Confirm Password</label>
+
+            <div class="input-box">
+                <i class="fas fa-lock"></i>
+
+                <input type="password"
+                       name="confirmPassword"
+                       placeholder="Re-enter your password"
+                       required>
+            </div>
+
+        </div>
+
+        <button type="submit" class="login-btn">
+            Create Admin Account
+        </button>
+
+    </form>
+
+    <div class="register">
+        Already have an account?
+        <a href="admin-login.php">Login</a>
+    </div>
+
