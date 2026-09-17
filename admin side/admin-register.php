@@ -268,3 +268,93 @@ body::after{
     padding:12px 14px;
     margin-bottom:20px;
     font-size:13px;
+}
+
+.error-box{
+    background:#dc26261a;
+    border:1px solid #dc262655;
+    color:#fca5a5;
+}
+
+.error-box i{
+    color:#dc2626;
+    margin-top:2px;
+}
+
+.success-box{
+    background:#16a34a1a;
+    border:1px solid #16a34a55;
+    color:#86efac;
+}
+
+.success-box i{
+    color:#16a34a;
+    margin-top:2px;
+}
+
+/* Back link */
+
+.register{
+    text-align:center;
+    margin-top:20px;
+    color:#8b93a7;
+    font-size:14px;
+}
+
+.register a{
+    text-decoration:none;
+    color:#f4c20d;
+    font-weight:bold;
+}
+
+/* Footer */
+
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:#5c6478;
+    font-size:13px;
+}
+
+@media(max-width:500px){
+
+.login-card{
+    width:100%;
+    padding:30px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="login-card">
+
+    <!-- Admin Badge -->
+
+    <div class="admin-badge">
+        <i class="fas fa-user-shield"></i>
+    </div>
+
+    <!-- Logo -->
+
+    <div class="logo">
+        <h1>StockSync</h1>
+        <p>Create an administrator account</p>
+        <span>Admin Panel</span>
+    </div>
+
+    <!-- Notice -->
+
+    <div class="notice">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>Admin accounts have full access to products, orders, suppliers and users.</span>
+    </div>
+
+    <!-- Messages -->
+
+    <?php if ($error !== ''): ?>
+    <div class="error-box">
+        <i class="fas fa-circle-exclamation"></i>
+        <span><?php echo e($error); ?></span>
