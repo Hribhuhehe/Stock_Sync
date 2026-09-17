@@ -448,3 +448,15 @@ body::after{
         <a href="admin-login.php">Login</a>
     </div>
 
+    <div class="register">
+        <a href="../index.php">&larr; Back to Home</a>
+    </div>
+
+    <div class="footer">
+        © 2026 StockSync. All Rights Reserved.
+    </div>
+
+</div>
+
+</body>
+</html>
