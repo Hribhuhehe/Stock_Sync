@@ -88,3 +88,55 @@ p{
     font-weight:600;
     text-decoration:none;
 }
+
+.cancel{
+    background:#e5e7eb;
+    color:#374151;
+    display:inline-block;
+}
+
+.cancel:hover{
+    background:#d1d5db;
+}
+
+.logout{
+    background:#dc2626;
+    color:white;
+}
+
+.logout:hover{
+    background:#b91c1c;
+}
+
+</style>
+</head>
+<body>
+
+<div class="logout-container">
+
+    <div class="logout-icon">
+        <i class="fas fa-sign-out-alt"></i>
+    </div>
+
+    <h2>Logout Confirmation</h2>
+
+    <p>
+        Are you sure you want to logout from the StockSync Inventory Management System?
+    </p>
+
+    <form method="POST" action="admin-logout.php">
+        <div class="btn-group">
+            <a href="admin-dashboard.php" class="btn cancel">
+                Cancel
+            </a>
+
+            <button type="submit" name="confirm_logout" class="btn logout">
+                Logout
+            </button>
+        </div>
+    </form>
+
+</div>
+
+</body>
+</html>
