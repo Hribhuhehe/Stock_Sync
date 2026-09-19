@@ -88,3 +88,93 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['add_product'])) {
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 
 <style>
+:root{
+    --gold:#F5A623;
+    --gold-dark:#E0940F;
+    --gold-light:#FDF1DA;
+    --bg:#F0F1F3;
+    --card:#FFFFFF;
+    --border:#EAECEF;
+    --text-primary:#1A1D23;
+    --text-secondary:#6B7280;
+    --text-muted:#9CA3AF;
+    --green:#16A34A;
+    --red:#DC2626;
+    --radius:14px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+
+body{
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:#f5f5f5;
+    color:var(--text-primary);
+}
+
+/* Sidebar */
+.sidebar{
+    width:260px;
+    height:100vh;
+    background:#fff;
+    border-right:1px solid #e5e5e5;
+    position:fixed;
+    top:0;
+    left:0;
+    padding:20px;
+    transform:translateX(-100%);
+    transition:transform .25s ease;
+    z-index:1100;
+    overflow-y:auto;
+}
+
+.sidebar.open{ transform:translateX(0); }
+
+.sidebar-close{
+    display:none;
+    width:32px; height:32px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#fff;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:16px;
+    color:var(--text-secondary);
+    position:absolute;
+    top:20px;
+    right:20px;
+}
+
+.sidebar-close:hover{ background:var(--gold-light); color:var(--gold-dark); }
+
+.sidebar-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(26,29,35,0.35);
+    z-index:1050;
+}
+
+.sidebar-overlay.show{ display:block; }
+
+.logo{
+    font-size:28px;
+    font-weight:700;
+    color:#e6a11b;
+    margin-bottom:30px;
+}
+
+.logo span{ color:#111827; }
+
+.sidebar ul{ list-style:none; }
+.sidebar ul li{ margin-bottom:6px; }
+
+.sidebar ul li a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-decoration:none;
+    color:#64748b;
+    padding:12px 15px;
+    border-radius:12px;
+    transition:.3s;
