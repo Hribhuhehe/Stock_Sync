@@ -178,3 +178,93 @@ body{
     padding:12px 15px;
     border-radius:12px;
     transition:.3s;
+    font-weight: 500;
+}
+
+.sidebar ul li a:hover,
+.sidebar ul li.active a{
+    background:#f3e8c8;
+    color:#e6a11b;
+}
+
+/* Main */
+.main{ width:100%; padding:30px; }
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.navbar-left{ display:flex; align-items:center; gap:16px; }
+
+.menu-btn{
+    width:44px; height:44px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:18px;
+    color:var(--text-primary);
+}
+
+.menu-btn:hover{ background:var(--gold-light); color:var(--gold-dark); }
+
+.navbar h1{ color:#111827; font-size:22px; }
+.navbar-right{ display:flex; align-items:center; gap:14px; }
+
+/* Notifications */
+.notif-wrap{ position:relative; }
+
+.notif-btn{
+    width:44px; height:44px;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    color:var(--gold-dark);
+    font-size:18px;
+    position:relative;
+}
+
+.notif-btn:hover{ background:var(--gold-light); }
+
+.notif-badge{
+    position:absolute;
+    top:-4px; right:-4px;
+    background:var(--gold);
+    color:#1A1D23;
+    font-size:11px;
+    font-weight:800;
+    width:18px; height:18px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:2px solid #fff;
+}
+
+.notif-dropdown{
+    display:none;
+    position:absolute;
+    top:52px; right:0;
+    width:280px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:12px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.12);
+    padding:10px;
+    z-index:1200;
+}
+
+.notif-dropdown.show{ display:block; }
+.notif-dropdown-head{ font-size:13px; font-weight:700; padding:8px 10px; color:var(--text-secondary); }
+.notif-item{ display:flex; gap:10px; padding:10px; border-radius:8px; font-size:13px; }
+.notif-item:hover{ background:var(--bg); }
