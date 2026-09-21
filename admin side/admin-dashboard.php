@@ -448,3 +448,93 @@ select.range{
     background:rgba(26,29,35,0.5);
     align-items:center;
     justify-content:center;
+    z-index:1300;
+    padding:20px;
+}
+
+.modal-overlay.open{ display:flex; }
+
+.modal-box{
+    background:var(--card);
+    width:100%;
+    max-width:420px;
+    border-radius:16px;
+    padding:28px 28px 24px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+    animation:modalIn .18s ease-out;
+}
+
+@keyframes modalIn{
+    from{ opacity:0; transform:translateY(-10px) scale(0.98); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+.modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+.modal-head h3{ font-size:18px; font-weight:800; }
+
+.modal-close{
+    width:32px; height:32px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:16px;
+    color:var(--text-secondary);
+}
+
+.modal-close:hover{ background:var(--gold-light); color:var(--gold-dark); }
+.form-group{ margin-bottom:16px; }
+.form-group label{ display:block; font-size:13px; font-weight:700; margin-bottom:6px; color:var(--text-primary); }
+.form-group input{
+    width:100%; padding:11px 13px;
+    border-radius:9px; border:1px solid var(--border);
+    font-size:14px; font-family:inherit; color:var(--text-primary); background:#fff;
+}
+.form-group input:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,166,35,0.15); }
+.modal-actions{ display:flex; gap:10px; margin-top:22px; }
+.btn-secondary{
+    flex:1; background:#fff; color:var(--text-primary);
+    border:1px solid var(--border); padding:12px 20px;
+    border-radius:9px; font-size:14px; font-weight:700; cursor:pointer;
+}
+.btn-secondary:hover{ background:var(--bg); }
+.modal-actions .btn-primary{ flex:1; justify-content:center; }
+</style>
+</head>
+<body>
+<?php $activePage = 'admin-dashboard'; include '../includes/admin-sidebar.php'; ?>
+
+
+<!-- Sidebar -->
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Main Content -->
+<div class="main">
+
+  <div class="navbar">
+    
+    
+
+      <div class="profile-wrap">
+        <div class="profile" id="profileBtn">
+          <div class="profile-avatar">
+            <?php if(!empty($currentUser['profile_pic'])): ?>
+                <img src="<?php echo e($currentUser['profile_pic']); ?>" alt="Profile">
+            <?php else: ?>
+                <i class="fas fa-user"></i>
+            <?php endif; ?>
+          </div>
+          <span><?php echo e($currentUser['name']); ?></span>
+          <i class="fas fa-chevron-down" style="font-size:12px; color:var(--text-secondary);"></i>
+        </div>
+        <div class="profile-dropdown" id="profileDropdown">
+          <a href="settings.php"><i class="fas fa-user-cog"></i> Account settings</a>
+          <a href="admin-logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
