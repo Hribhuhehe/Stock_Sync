@@ -538,3 +538,93 @@ select.range{
       </div>
     </div>
   </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-text">
+      <h2>Welcome back, <?php echo e($currentUser['name']); ?>! 👋</h2>
+      <p>Here is the state of your inventory today.</p>
+      <a href="product.php" class="btn-primary" style="text-decoration:none;">
+        <i class="ti ti-plus"></i> Add New Product
+      </a>
+      <a href="audit.php" class="btn-primary" style="text-decoration:none; background:#fff; color:#1A1D23; border:1px solid var(--border); margin-left:8px;">
+        <i class="ti ti-clipboard-check"></i> Start Stock Audit
+      </a>
+    </div>
+    <div class="hero-art">
+      <svg width="380" height="240" viewBox="0 0 380 240" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="120" width="90" height="90" rx="4" fill="#F0B94D" stroke="#C97F0B" stroke-width="2"/>
+        <rect x="35" y="70" width="80" height="60" rx="4" fill="#FBBF24" stroke="#C97F0B" stroke-width="2"/>
+        <rect x="130" y="45" width="80" height="150" rx="10" fill="#fff" stroke="#1A1D23" stroke-width="4"/>
+        <rect x="152" y="35" width="36" height="16" rx="5" fill="#1A1D23"/>
+        <g stroke="#1A1D23" stroke-width="2.5" stroke-linecap="round">
+          <path d="M144 75 l6 6 l11 -12"/>
+          <path d="M144 100 l6 6 l11 -12"/>
+          <path d="M144 125 l6 6 l11 -12"/>
+        </g>
+        <g fill="#E5E7EB">
+          <rect x="168" y="72" width="30" height="7" rx="3"/>
+          <rect x="168" y="97" width="30" height="7" rx="3"/>
+          <rect x="168" y="122" width="30" height="7" rx="3"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Dynamic Stats from Database -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="ti ti-box"></i></div>
+      <div>
+        <div class="stat-label">Total Products</div>
+        <div class="stat-value"><?php echo number_format($totalProducts); ?></div>
+        <div class="stat-trend">Live count</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="ti ti-shopping-cart"></i></div>
+      <div>
+        <div class="stat-label">Low Stock Items</div>
+        <div class="stat-value"><?php echo number_format($lowStockCount); ?></div>
+        <div class="stat-trend" style="color:var(--red);">Requires attention</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="ti ti-coin"></i></div>
+      <div>
+        <div class="stat-label">Inventory Value</div>
+        <div class="stat-value">Rs <?php echo number_format($stockValue); ?></div>
+        <div class="stat-trend">Stock on hand</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="ti ti-users"></i></div>
+      <div>
+        <div class="stat-label">Total Suppliers</div>
+        <div class="stat-value"><?php echo number_format($totalSuppliers); ?></div>
+        <div class="stat-trend">Live count</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="bottom">
+    <!-- Recent Activities -->
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Recent System Activities</h3>
+      </div>
+      <div id="activityList">
+        <?php if (empty($activities)): ?>
+        <div class="activity-item">
+          <div class="activity-icon"><i class="ti ti-info-circle"></i></div>
+          <div class="activity-text">No activity recorded yet</div>
+          <div class="activity-time">-</div>
+        </div>
+        <?php else: ?>
+        <?php foreach ($activities as $activity): ?>
+        <div class="activity-item">
+          <div class="activity-icon"><i class="ti ti-activity"></i></div>
+          <div class="activity-text">
+            <?php echo e($activity['action']); ?>
+            <?php if ($activity['details'] !== ''): ?>
