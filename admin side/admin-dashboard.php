@@ -718,3 +718,30 @@ select.range{
   const notifBtn = document.getElementById('notifBtn');
   const notifDropdown = document.getElementById('notifDropdown');
   const profileBtn = document.getElementById('profileBtn');
+  const profileDropdown = document.getElementById('profileDropdown');
+
+  notifBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    notifDropdown.classList.toggle('show');
+    profileDropdown.classList.remove('show');
+  });
+
+  profileBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    profileDropdown.classList.toggle('show');
+    notifDropdown.classList.remove('show');
+  });
+
+  document.addEventListener('click', () => {
+    notifDropdown.classList.remove('show');
+    profileDropdown.classList.remove('show');
+  });
+
+  /* Modal Actions */
+  const overlay = document.getElementById('productModalOverlay');
+  function openProductModal(){ overlay.classList.add('open'); document.getElementById('productName').focus(); }
+  function closeProductModal(){ overlay.classList.remove('open'); }
+  overlay.addEventListener('click', e => { if(e.target === overlay) closeProductModal(); });
+</script>
+</body>
+</html>
