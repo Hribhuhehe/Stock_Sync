@@ -628,3 +628,93 @@ select.range{
           <div class="activity-text">
             <?php echo e($activity['action']); ?>
             <?php if ($activity['details'] !== ''): ?>
+              &mdash; <?php echo e($activity['details']); ?>
+            <?php endif; ?>
+          </div>
+          <div class="activity-time"><?php echo e(date('M d, H:i', strtotime($activity['created_at']))); ?></div>
+        </div>
+        <?php endforeach; ?>
+        <?php endif; ?>
+      </div>
+        </div>
+      </div>
+      <a href="report.php" class="view-all">View all activities <i class="ti ti-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <!-- Quick Reports Section -->
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Quick Reports</h3>
+      <a href="report.php" class="view-all" style="margin-top:0;">View All Reports <i class="ti ti-arrow-right"></i></a>
+    </div>
+    <div class="reports-grid">
+      <a href="report.php?type=inventory" class="report-card">
+        <div class="report-info">
+          <h4>Inventory Summary</h4>
+          <p>Current stock levels & valuation</p>
+        </div>
+        <i class="ti ti-download" style="font-size:18px; color:var(--gold-dark);"></i>
+      </a>
+      <a href="report.php?type=low-stock" class="report-card">
+        <div class="report-info">
+          <h4>Low Stock Items</h4>
+          <p><?php echo $lowStockCount; ?> items require reordering</p>
+        </div>
+        <i class="ti ti-download" style="font-size:18px; color:var(--gold-dark);"></i>
+      </a>
+      <a href="report.php?type=sales" class="report-card">
+        <div class="report-info">
+          <h4>Sales & Orders</h4>
+          <p>Monthly order breakdowns</p>
+        </div>
+        <i class="ti ti-download" style="font-size:18px; color:var(--gold-dark);"></i>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add Product Modal Form -->
+<div class="modal-overlay" id="productModalOverlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Add New Product</h3>
+      <button class="modal-close" onclick="closeProductModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <form action="admin-dashboard.php" method="POST">
+      <input type="hidden" name="add_product" value="1">
+      <div class="form-group">
+        <label for="productName">Product Name</label>
+        <input type="text" id="productName" name="product_name" placeholder="e.g. Wireless Mouse" required>
+      </div>
+      <div class="form-group">
+        <label for="productQty">Quantity</label>
+        <input type="number" id="productQty" name="product_qty" placeholder="e.g. 50" min="0" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeProductModal()">Cancel</button>
+        <button type="submit" class="btn-primary"><i class="ti ti-plus"></i>Add Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  /* Sidebar Toggle */
+  const sidebar = document.getElementById('sidebar');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+  const sidebarClose = document.getElementById('sidebarClose');
+
+  function openSidebar(){ sidebar.classList.add('open'); sidebarOverlay.classList.add('show'); }
+  function closeSidebar(){ sidebar.classList.remove('open'); sidebarOverlay.classList.remove('show'); }
+
+  menuBtn.addEventListener('click', openSidebar);
+  sidebarClose.addEventListener('click', closeSidebar);
+  sidebarOverlay.addEventListener('click', closeSidebar);
+
+  /* Dropdown Toggles */
+  const notifBtn = document.getElementById('notifBtn');
+  const notifDropdown = document.getElementById('notifDropdown');
+  const profileBtn = document.getElementById('profileBtn');
