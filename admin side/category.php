@@ -268,3 +268,93 @@ tr:hover{
 
 .sidebar{
     display:none;
+}
+
+.main{
+    margin-left:0;
+    padding:15px;
+}
+
+.cards{
+    grid-template-columns:1fr;
+}
+
+.header{
+    flex-direction:column;
+    gap:15px;
+    align-items:flex-start;
+}
+
+}
+
+/* Add/Edit Form Modal */
+.modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.45);
+    z-index:1000;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-overlay.show{
+    display:flex;
+}
+
+.modal-box{
+    background:white;
+    width:420px;
+    max-width:90%;
+    border-radius:16px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.modal-box h3{
+    margin-bottom:18px;
+    color:#111827;
+}
+
+.form-group{
+    margin-bottom:14px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:6px;
+    font-weight:600;
+    color:#374151;
+    font-size:14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #d1d5db;
+    border-radius:8px;
+    outline:none;
+    font-size:14px;
+    font-family:inherit;
+}
+
+.form-group textarea{
+    resize:none;
+    height:70px;
+}
+
+.modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px;
+}
+
+.modal-actions button{
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
