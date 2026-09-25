@@ -538,3 +538,93 @@ async function renderTable() {
 }
 
 function updateStats(categories){
+    document.getElementById('statTotal').textContent = categories.length;
+    document.getElementById('statProducts').textContent = categories.reduce((sum, c) => sum + (parseInt(c.products) || 0), 0);
+    document.getElementById('statActive').textContent = categories.filter(c => c.status === 'Active').length;
+    document.getElementById('statInactive').textContent = categories.filter(c => c.status === 'Inactive').length;
+}
+
+// ---- Add / Edit form ----
+
+function openAddForm() {
+    editingId = null;
+    document.getElementById('formTitle').textContent = 'Add Category';
+    document.getElementById('fieldName').value = '';
+    document.getElementById('fieldDescription').value = '';
+    document.getElementById('fieldStatus').value = 'Active';
+    document.getElementById('formModal').classList.add('show');
+    document.getElementById('fieldName').focus();
+}
+
+async function openEditForm(id) {
+    try {
+        const categories = await apiGet('categories');
+        const category = categories.find(c => String(c.id) === String(id));
+        if(!category) return;
+
+        editingId = id;
+        document.getElementById('formTitle').textContent = 'Edit Category';
+        document.getElementById('fieldName').value = category.name;
+        document.getElementById('fieldDescription').value = category.description;
+        document.getElementById('fieldStatus').value = category.status;
+        document.getElementById('formModal').classList.add('show');
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+function closeForm() {
+    document.getElementById('formModal').classList.remove('show');
+    editingId = null;
+}
+
+async function saveCategory() {
+    const name = document.getElementById('fieldName').value.trim();
+    const description = document.getElementById('fieldDescription').value.trim();
+    const status = document.getElementById('fieldStatus').value;
+
+    if (!name) {
+        alert('Category name is required.');
+        document.getElementById('fieldName').focus();
+        return;
+    }
+
+    const payload = {
+        action: editingId ? 'update' : 'create',
+        name: name,
+        description: description,
+        status: status
+    };
+
+    if (editingId) payload.id = editingId;
+
+    try {
+        await apiPost('categories', payload);
+        showMessage(editingId ? 'Category updated successfully.' : 'Category added successfully.');
+        closeForm();
+        renderTable();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+async function deleteCategory(id) {
+    if (!confirm('Are you sure you want to delete this category?')) return;
+
+    try {
+        await apiPost('categories', { action:'delete', id: id });
+        showMessage('Category deleted successfully.');
+        renderTable();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+// ---- Search + start up ----
+
+document.getElementById('searchInput').addEventListener('input', renderTable);
+
+document.getElementById('formModal').addEventListener('click', (e) => {
+    if(e.target === document.getElementById('formModal')) closeForm();
+});
