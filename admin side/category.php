@@ -358,3 +358,93 @@ tr:hover{
     border-radius:8px;
     cursor:pointer;
     font-weight:600;
+}
+
+.save-btn{
+    background:#e6a11b;
+    color:white;
+}
+
+.save-btn:hover{
+    background:#d18f0f;
+}
+
+.cancel-btn{
+    background:#e5e7eb;
+    color:#374151;
+}
+
+.cancel-btn:hover{
+    background:#d1d5db;
+}
+</style>
+
+</head>
+<body>
+<?php $activePage = 'category'; include '../includes/admin-sidebar.php'; ?>
+
+<!-- Main Content -->
+
+<div class="main">
+
+<div class="navbar">
+<h1>Category Management</h1>
+
+<div class="profile">
+<i class="fas fa-user-circle fa-2x"></i>
+<span>Admin</span>
+</div>
+</div>
+
+<!-- Header -->
+
+<div class="header">
+    <h2>All Categories</h2>
+
+    <button class="add-btn" onclick="openAddForm()">
+        <i class="fas fa-plus"></i>
+        Add Category
+    </button>
+</div>
+
+<!-- Search -->
+
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search Categories..." oninput="renderTable()">
+</div>
+
+<!-- Statistics -->
+
+<div class="cards">
+
+    <div class="card">
+        <h4>Total Categories</h4>
+        <h2 id="statTotal">0</h2>
+    </div>
+
+    <div class="card">
+        <h4>Total Products</h4>
+        <h2 id="statProducts">0</h2>
+    </div>
+
+    <div class="card">
+        <h4>Active Categories</h4>
+        <h2 id="statActive">0</h2>
+    </div>
+
+    <div class="card">
+        <h4>Inactive Categories</h4>
+        <h2 id="statInactive">0</h2>
+    </div>
+
+</div>
+
+<!-- Category Table -->
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+    <th>Category ID</th>
