@@ -448,3 +448,93 @@ tr:hover{
 <thead>
 <tr>
     <th>Category ID</th>
+    <th>Category Name</th>
+    <th>Description</th>
+    <th>Total Products</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="tableBody">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- Add / Edit Form Modal -->
+
+<div class="modal-overlay" id="formModal">
+    <div class="modal-box">
+        <h3 id="formTitle">Add Category</h3>
+
+        <div class="form-group">
+            <label>Category Name</label>
+            <input type="text" id="fieldName" placeholder="e.g. Electronics">
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea id="fieldDescription" placeholder="Short description"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select id="fieldStatus">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+        </div>
+
+        <div class="modal-actions">
+            <button class="cancel-btn" onclick="closeForm()">Cancel</button>
+            <button class="save-btn" onclick="saveCategory()">Save</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'admin-login.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+// ---- Data now comes from the database, not the browser ----
+
+let editingId = null; // null = adding a new category, otherwise = id being edited
+
+// ---- Render table + stats ----
+
+async function renderTable() {
+    const tbody = document.getElementById('tableBody');
+
+    try {
+        const categories = await apiGet('categories', {
+            search: document.getElementById('searchInput').value.trim()
+        });
+
+        tbody.innerHTML = categories.length ? categories.map(c => `
+            <tr>
+                <td>${escapeHtml(c.code)}</td>
+                <td>${escapeHtml(c.name)}</td>
+                <td>${escapeHtml(c.description)}</td>
+                <td>${c.products}</td>
+                <td><span class="status ${c.status === 'Active' ? 'active-status' : 'inactive-status'}">${escapeHtml(c.status)}</span></td>
+                <td>
+                    <button class="btn edit" onclick="openEditForm(${c.id})"><i class="fas fa-edit"></i> Edit</button>
+                    <button class="btn delete" onclick="deleteCategory(${c.id})"><i class="fas fa-trash"></i> Delete</button>
+                </td>
+            </tr>
+        `).join('') : `<tr><td colspan="6" style="text-align:center;padding:30px;color:#9ca3af;">No categories found</td></tr>`;
+
+        updateStats(categories);
+
+    } catch(err){
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:#9ca3af;">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function updateStats(categories){
