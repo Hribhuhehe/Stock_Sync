@@ -628,3 +628,14 @@ document.getElementById('searchInput').addEventListener('input', renderTable);
 document.getElementById('formModal').addEventListener('click', (e) => {
     if(e.target === document.getElementById('formModal')) closeForm();
 });
+
+document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape') closeForm();
+});
+
+renderTable();
+
+</script>
+
+</body>
+</html>
