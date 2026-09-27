@@ -178,3 +178,93 @@ body{
     font-size:32px;
 }
 
+/* Table */
+
+.table-container{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    overflow-x:auto;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table th{
+    background:#f3e8c8;
+    padding:15px;
+    text-align:left;
+    color:#374151;
+}
+
+table td{
+    padding:15px;
+    border-bottom:1px solid #eee;
+}
+
+tr:hover{
+    background:#fafafa;
+}
+
+/* Status */
+
+.status{
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.active{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.pending{
+    background:#fef3c7;
+    color:#b45309;
+}
+
+/* Buttons */
+
+.btn{
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+    margin-right:5px;
+}
+
+.view{
+    background:#10b981;
+}
+
+.edit{
+    background:#3b82f6;
+}
+
+.delete{
+    background:#ef4444;
+}
+
+.view:hover{
+    background:#059669;
+}
+
+.edit:hover{
+    background:#2563eb;
+}
+
+.delete:hover{
+    background:#dc2626;
+}
+
+.no-results{
+    text-align:center;
+    color:#6b7280;
+    padding:20px !important;
+}
