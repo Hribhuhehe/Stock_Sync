@@ -448,3 +448,93 @@ table td:last-child{
 </div>
 
 <div class="header">
+    <h2>All Suppliers</h2>
+
+    <button class="add-btn" id="openAddModal">
+        <i class="fas fa-plus"></i>
+        Add Supplier
+    </button>
+</div>
+
+<!-- Search -->
+
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search Suppliers...">
+</div>
+
+<!-- Statistics -->
+
+<div class="cards">
+
+    <div class="card">
+        <h4>Total Suppliers</h4>
+        <h2 id="totalCount">5</h2>
+    </div>
+
+    <div class="card">
+        <h4>Active Suppliers</h4>
+        <h2 id="activeCount">4</h2>
+    </div>
+
+    <div class="card">
+        <h4>Pending Suppliers</h4>
+        <h2 id="pendingCount">1</h2>
+    </div>
+
+    <div class="card">
+        <h4>Total Orders</h4>
+        <h2 id="totalOrdersCount">0</h2>
+    </div>
+
+</div>
+
+<!-- Supplier Table -->
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+    <th>Supplier ID</th>
+    <th>Supplier Name</th>
+    <th>Contact Person</th>
+    <th>Email</th>
+    <th>Phone</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="supplierTableBody">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- Add Supplier Modal -->
+
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal">
+<h3>Add New Supplier</h3>
+<div class="modal-sub">Enter the supplier's details below.</div>
+
+<form id="addSupplierForm">
+
+<div class="form-group">
+<label for="supName">Supplier Name</label>
+<input type="text" id="supName" placeholder="e.g. Himalaya Traders">
+<div class="form-error" id="nameError">Supplier name is required.</div>
+</div>
+
+<div class="form-group">
+<label for="contactPerson">Contact Person</label>
+<input type="text" id="contactPerson" placeholder="e.g. Sunita Gurung">
+<div class="form-error" id="contactError">Contact person is required.</div>
+</div>
+
+<div class="form-row">
+<div class="form-group">
