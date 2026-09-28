@@ -358,3 +358,93 @@ tr:hover{
     font-family:inherit;
 }
 
+.form-group input:focus,
+.form-group select:focus{
+    border-color:#e6a11b;
+}
+
+.form-row{
+    display:flex;
+    gap:12px;
+}
+
+.form-row .form-group{
+    flex:1;
+}
+
+.form-error{
+    color:#dc2626;
+    font-size:12px;
+    margin-top:4px;
+    display:none;
+}
+
+.modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:10px;
+}
+
+.cancel-btn{
+    background:#f3f4f6;
+    color:#374151;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.save-btn{
+    background:#e6a11b;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.save-btn:hover{
+    background:#d18f0f;
+}
+
+/* Action buttons - kept on one line in every table */
+
+.nowrap{ white-space:nowrap; }
+
+td .actions{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:nowrap;
+}
+
+td.actions-cell,
+table td:last-child{
+    white-space:nowrap;
+}
+
+.btn i{
+    pointer-events:none;
+}
+</style>
+</head>
+<body>
+<?php $activePage = 'supplier'; include '../includes/admin-sidebar.php'; ?>
+
+<!-- Main Content -->
+
+<div class="main">
+
+<div class="navbar">
+<h1>Supplier Management</h1>
+
+<div class="profile">
+<i class="fas fa-user-circle fa-2x"></i>
+<span>Admin</span>
+</div>
+</div>
+
+<div class="header">
