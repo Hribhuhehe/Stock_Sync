@@ -538,3 +538,93 @@ table td:last-child{
 
 <div class="form-row">
 <div class="form-group">
+<label for="supEmail">Email</label>
+<input type="email" id="supEmail" placeholder="name@company.com">
+<div class="form-error" id="emailError">Enter a valid email.</div>
+</div>
+
+<div class="form-group">
+<label for="supPhone">Phone</label>
+<input type="text" id="supPhone" placeholder="+977-98XXXXXXXX">
+<div class="form-error" id="phoneError">Phone number is required.</div>
+</div>
+</div>
+
+<div class="form-group">
+<label for="supAddress">Address / Location</label>
+<input type="text" id="supAddress" placeholder="e.g. Kathmandu, Nepal">
+</div>
+
+<div class="form-group">
+<label for="supStatus">Status</label>
+<select id="supStatus">
+<option value="active">Active</option>
+<option value="pending">Pending</option>
+</select>
+</div>
+
+<div class="modal-actions">
+<button type="button" class="cancel-btn" id="closeAddModal">Cancel</button>
+<button type="submit" class="save-btn">Save Supplier</button>
+</div>
+
+</form>
+
+</div>
+</div>
+
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'admin-login.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+const modalOverlay = document.getElementById('modalOverlay');
+const openBtn = document.getElementById('openAddModal');
+const closeBtn = document.getElementById('closeAddModal');
+const form = document.getElementById('addSupplierForm');
+const tableBody = document.getElementById('supplierTableBody');
+const searchInput = document.getElementById('searchInput');
+
+let editingId = null;   // null = adding a new supplier, otherwise = id being edited
+
+function openModal(){
+    modalOverlay.classList.add('open');
+    document.getElementById('supName').focus();
+}
+
+function closeModal(){
+    modalOverlay.classList.remove('open');
+    form.reset();
+    clearErrors();
+    editingId = null;
+    document.querySelector('.modal h3').textContent = 'Add New Supplier';
+}
+
+function clearErrors(){
+    document.querySelectorAll('.form-error').forEach(el => el.style.display = 'none');
+}
+
+openBtn.addEventListener('click', () => {
+    editingId = null;
+    document.querySelector('.modal h3').textContent = 'Add New Supplier';
+    openModal();
+});
+
+closeBtn.addEventListener('click', closeModal);
+
+modalOverlay.addEventListener('click', (e) => {
+    if(e.target === modalOverlay) closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+});
+
+function isValidEmail(email){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/* Draw the table from the database */
+async function renderTable(){
