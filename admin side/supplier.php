@@ -628,3 +628,93 @@ function isValidEmail(email){
 
 /* Draw the table from the database */
 async function renderTable(){
+    try {
+        const suppliers = await apiGet('suppliers', { search: searchInput.value.trim() });
+
+        tableBody.innerHTML = suppliers.length ? suppliers.map(s => `
+            <tr data-id="${s.id}">
+                <td>${escapeHtml(s.code)}</td>
+                <td>${escapeHtml(s.name)}</td>
+                <td>${escapeHtml(s.contact_person)}</td>
+                <td>${escapeHtml(s.email)}</td>
+                <td class="nowrap">${escapeHtml(s.phone)}</td>
+                <td><span class="status ${escapeHtml(s.status)}">${s.status === 'active' ? 'Active' : 'Pending'}</span></td>
+                <td class="actions-cell">
+                    <div class="actions">
+                        <button class="btn view" onclick="viewSupplier(${s.id})" title="View"><i class="fas fa-eye"></i></button>
+                        <button class="btn edit" onclick="editSupplier(${s.id})" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="btn delete" onclick="deleteSupplier(${s.id})" title="Delete"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>
+        `).join('') : `<tr><td colspan="7" class="no-results">No suppliers match your search.</td></tr>`;
+
+        updateCounts(suppliers);
+
+    } catch(err){
+        tableBody.innerHTML = `<tr><td colspan="7" class="no-results">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+async function updateCounts(suppliers){
+    let active = 0, pending = 0;
+
+    suppliers.forEach(s => {
+        if(s.status === 'active') active++;
+        else pending++;
+    });
+
+    document.getElementById('totalCount').textContent = suppliers.length;
+    document.getElementById('activeCount').textContent = active;
+    document.getElementById('pendingCount').textContent = pending;
+
+    // The "Total Orders" card now shows the real order count.
+    try {
+        const stats = await apiGet('dashboard', { action:'stats' });
+        document.getElementById('totalOrdersCount').textContent = stats.totalOrders;
+    } catch(err){
+        // leave the card as it is if the request fails
+    }
+}
+
+async function viewSupplier(id){
+    try {
+        const s = await apiGet('suppliers', { action:'get', id: id });
+        alert(
+            `Supplier: ${s.name}\n` +
+            `Contact: ${s.contact_person}\n` +
+            `Email: ${s.email}\n` +
+            `Phone: ${s.phone}\n` +
+            `Address: ${s.address || '-'}\n` +
+            `Status: ${s.status === 'active' ? 'Active' : 'Pending'}`
+        );
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+async function editSupplier(id){
+    try {
+        const s = await apiGet('suppliers', { action:'get', id: id });
+
+        editingId = id;
+        document.querySelector('.modal h3').textContent = 'Edit Supplier';
+        document.getElementById('supName').value = s.name;
+        document.getElementById('contactPerson').value = s.contact_person;
+        document.getElementById('supEmail').value = s.email;
+        document.getElementById('supPhone').value = s.phone;
+        document.getElementById('supAddress').value = s.address || '';
+        document.getElementById('supStatus').value = s.status;
+
+        openModal();
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+async function deleteSupplier(id){
+    if(!confirm('Remove this supplier?')) return;
+
+    try {
+        await apiPost('suppliers', { action:'delete', id: id });
