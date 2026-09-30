@@ -718,3 +718,73 @@ async function deleteSupplier(id){
 
     try {
         await apiPost('suppliers', { action:'delete', id: id });
+        showMessage('Supplier deleted successfully.');
+        renderTable();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    clearErrors();
+
+    const name = document.getElementById('supName').value.trim();
+    const contact = document.getElementById('contactPerson').value.trim();
+    const email = document.getElementById('supEmail').value.trim();
+    const phone = document.getElementById('supPhone').value.trim();
+    const address = document.getElementById('supAddress').value.trim();
+    const status = document.getElementById('supStatus').value;
+
+    let hasError = false;
+
+    if(!name){
+        document.getElementById('nameError').style.display = 'block';
+        hasError = true;
+    }
+    if(!contact){
+        document.getElementById('contactError').style.display = 'block';
+        hasError = true;
+    }
+    if(!email || !isValidEmail(email)){
+        document.getElementById('emailError').style.display = 'block';
+        hasError = true;
+    }
+    if(!phone){
+        document.getElementById('phoneError').style.display = 'block';
+        hasError = true;
+    }
+
+    if(hasError) return;
+
+    const payload = {
+        action: editingId ? 'update' : 'create',
+        name: name,
+        contact_person: contact,
+        email: email,
+        phone: phone,
+        address: address,
+        status: status
+    };
+
+    if(editingId) payload.id = editingId;
+
+    try {
+        await apiPost('suppliers', payload);
+        showMessage(editingId ? 'Supplier updated successfully.' : 'Supplier added successfully.');
+        closeModal();
+        renderTable();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+});
+
+// live search across all visible fields - handled by the database
+searchInput.addEventListener('input', renderTable);
+
+renderTable();
+
+</script>
+
+</body>
+</html>
