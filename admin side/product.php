@@ -88,3 +88,93 @@ body{
 }
 
 /* Navbar */
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.navbar h1{
+    color:#111827;
+}
+
+.profile{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.profile img{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+}
+
+/* Header */
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.add-btn{
+    background:#e6a11b;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+/* Search */
+
+.search-box{
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+.search-box input{
+    width:100%;
+    border:none;
+    outline:none;
+    font-size:16px;
+}
+
+/* Cards */
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+}
+
+.card h4{
+    color:#64748b;
+}
+
+.card h2{
+    margin-top:10px;
+}
+
+/* Table */
+
+.table-container{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    overflow-x:auto;
+}
