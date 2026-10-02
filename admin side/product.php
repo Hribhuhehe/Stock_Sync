@@ -448,3 +448,93 @@ table td{
 }
 
 .upload-hint{
+    font-size:12px;
+    color:#9ca3af;
+    margin-top:6px;
+}
+
+/* Toast */
+
+.toast{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    background:#111827;
+    color:white;
+    padding:14px 20px;
+    border-radius:10px;
+    font-size:14px;
+    opacity:0;
+    pointer-events:none;
+    transition:.25s;
+    z-index:2000;
+}
+
+.toast.show{
+    opacity:1;
+}
+
+.toast.error{
+    background:#dc2626;
+}
+
+</style>
+</head>
+<body>
+<?php $activePage = 'product'; include '../includes/admin-sidebar.php'; ?>
+
+<!-- Main Content -->
+
+<div class="main">
+
+<div class="navbar">
+<h1>Products Management</h1>
+
+<div class="profile">
+<i class="fas fa-user-circle fa-2x"></i>
+<span><?php echo e($currentUser['name']); ?></span>
+</div>
+</div>
+
+<div class="header">
+<h2>All Products</h2>
+
+<button class="add-btn" id="openAddModal">
+<i class="fas fa-plus"></i>
+Add Product
+</button>
+</div>
+
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search Products...">
+</div>
+
+<div class="cards">
+
+<div class="card">
+<h4>Total Products</h4>
+<h2 id="totalCount">0</h2>
+</div>
+
+<div class="card">
+<h4>In Stock</h4>
+<h2 id="inStockCount">0</h2>
+</div>
+
+<div class="card">
+<h4>Low Stock</h4>
+<h2 id="lowStockCount">0</h2>
+</div>
+
+<div class="card">
+<h4>Out of Stock</h4>
+<h2 id="outStockCount">0</h2>
+</div>
+
+</div>
+
+<div class="table-container">
+
+<table>
+
+<thead>
