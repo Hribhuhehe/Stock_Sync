@@ -268,3 +268,93 @@ table td{
     left:0;
     width:100%;
     height:100%;
+    background:rgba(17,24,39,.5);
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+}
+
+.modal-overlay.open{
+    display:flex;
+}
+
+.modal{
+    background:white;
+    width:100%;
+    max-width:420px;
+    border-radius:16px;
+    padding:25px;
+    max-height:90vh;
+    overflow-y:auto;
+}
+
+.modal h3{
+    margin-bottom:20px;
+    color:#111827;
+}
+
+.form-group{
+    margin-bottom:16px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:6px;
+    font-size:14px;
+    color:#374151;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    font-size:14px;
+    outline:none;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+    border-color:#e6a11b;
+}
+
+.form-error{
+    color:#dc2626;
+    font-size:12px;
+    margin-top:4px;
+    display:none;
+}
+
+.modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:10px;
+}
+
+.cancel-btn{
+    background:#f3f4f6;
+    color:#374151;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.save-btn{
+    background:#e6a11b;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.no-results{
+    text-align:center;
+    color:#64748b;
+    padding:20px !important;
+}
