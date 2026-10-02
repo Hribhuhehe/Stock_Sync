@@ -358,3 +358,93 @@ table td{
     color:#64748b;
     padding:20px !important;
 }
+
+/* Product image */
+
+.thumb{
+    width:44px;
+    height:44px;
+    border-radius:8px;
+    object-fit:cover;
+    border:1px solid #e5e7eb;
+    background:#f3e8c8;
+    display:block;
+}
+
+.thumb-empty{
+    width:44px;
+    height:44px;
+    border-radius:8px;
+    border:1px solid #e5e7eb;
+    background:#f3e8c8;
+    color:#b45309;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+}
+
+.form-group textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    font-size:14px;
+    font-family:inherit;
+    outline:none;
+    resize:vertical;
+}
+
+.form-group textarea:focus{
+    border-color:#e6a11b;
+}
+
+.image-picker{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.image-preview{
+    width:70px;
+    height:70px;
+    border-radius:10px;
+    border:1px solid #e5e7eb;
+    background:#f3e8c8;
+    color:#b45309;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    overflow:hidden;
+    flex-shrink:0;
+}
+
+.image-preview img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+#prodImage{ display:none; }
+
+.upload-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:#f3f4f6;
+    color:#374151;
+    border:1px solid #e5e7eb;
+    padding:9px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:13px;
+    font-weight:600;
+}
+
+.upload-btn:hover{
+    background:#f3e8c8;
+    color:#b45309;
+}
+
+.upload-hint{
