@@ -538,3 +538,93 @@ Add Product
 <table>
 
 <thead>
+<tr>
+<th>ID</th>
+<th>Image</th>
+<th>Product Name</th>
+<th>Category</th>
+<th>Price</th>
+<th>Stock</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="productTableBody">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- Add Product Modal -->
+
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal">
+<h3 id="modalTitle">Add New Product</h3>
+
+<form id="addProductForm">
+
+<div class="form-group">
+<label for="prodName">Product Name</label>
+<input type="text" id="prodName" placeholder="e.g. Wireless Headset">
+<div class="form-error" id="nameError">Product name is required.</div>
+</div>
+
+<div class="form-group">
+<label for="prodDescription">Description</label>
+<textarea id="prodDescription" rows="2" placeholder="Short description shown to customers"></textarea>
+</div>
+
+<div class="form-group">
+<label for="prodCategory">Category</label>
+<select id="prodCategory"></select>
+</div>
+
+<div class="form-group">
+<label for="prodSupplier">Supplier</label>
+<select id="prodSupplier"></select>
+</div>
+
+<div class="form-group">
+<label for="prodPrice">Price (Rs)</label>
+<input type="number" id="prodPrice" min="0" placeholder="e.g. 1500">
+<div class="form-error" id="priceError">Enter a valid price.</div>
+</div>
+
+<div class="form-group">
+<label for="prodStock">Stock Quantity</label>
+<input type="number" id="prodStock" min="0" placeholder="e.g. 50">
+<div class="form-error" id="stockError">Enter a valid stock quantity.</div>
+</div>
+
+<div class="form-group">
+<label for="prodReorder">Reorder Level</label>
+<input type="number" id="prodReorder" min="0" value="10" placeholder="e.g. 10">
+</div>
+
+<div class="form-group">
+<label for="prodImage">Product Image</label>
+<div class="image-picker">
+    <div class="image-preview" id="imagePreview"><i class="fas fa-image"></i></div>
+    <div>
+        <label for="prodImage" class="upload-btn">
+            <i class="fas fa-upload"></i> Choose Image
+        </label>
+        <input type="file" id="prodImage" accept="image/*">
+        <div class="upload-hint">JPG, PNG, GIF or WEBP &middot; up to 3MB</div>
+    </div>
+</div>
+</div>
+
+<div class="modal-actions">
+<button type="button" class="cancel-btn" id="closeAddModal">Cancel</button>
+<button type="submit" class="save-btn">Save Product</button>
+</div>
+
+</form>
+
+</div>
+</div>
