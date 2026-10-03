@@ -628,3 +628,93 @@ Add Product
 
 </div>
 </div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'admin-login.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+const modalOverlay = document.getElementById('modalOverlay');
+const openBtn = document.getElementById('openAddModal');
+const closeBtn = document.getElementById('closeAddModal');
+const form = document.getElementById('addProductForm');
+const tableBody = document.getElementById('productTableBody');
+const searchInput = document.getElementById('searchInput');
+
+let editingId = null;   // null = adding a new product, otherwise = id being edited
+
+function openModal(){
+    modalOverlay.classList.add('open');
+    document.getElementById('prodName').focus();
+}
+
+function closeModal(){
+    modalOverlay.classList.remove('open');
+    form.reset();
+    clearErrors();
+    editingId = null;
+    pendingImage = null;
+    document.getElementById('imagePreview').innerHTML = '<i class="fas fa-image"></i>';
+    document.getElementById('modalTitle').textContent = 'Add New Product';
+}
+
+function clearErrors(){
+    document.querySelectorAll('.form-error').forEach(el => el.style.display = 'none');
+}
+
+openBtn.addEventListener('click', () => {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'Add New Product';
+    document.getElementById('prodReorder').value = 10;
+    openModal();
+});
+
+closeBtn.addEventListener('click', closeModal);
+
+modalOverlay.addEventListener('click', (e) => {
+    if(e.target === modalOverlay) closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+});
+
+/* Fill the category and supplier dropdowns from the database */
+async function loadDropdowns(){
+    try {
+        const [categories, suppliers] = await Promise.all([
+            apiGet('categories'),
+            apiGet('suppliers')
+        ]);
+
+        document.getElementById('prodCategory').innerHTML =
+            categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+
+        document.getElementById('prodSupplier').innerHTML =
+            '<option value="">- none -</option>' +
+            suppliers.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+/* Draw the table from whatever the database returns */
+async function renderTable(){
+    try {
+        const products = await apiGet('products', { search: searchInput.value.trim() });
+
+        tableBody.innerHTML = products.length ? products.map(p => `
+            <tr data-id="${p.id}">
+                <td>${escapeHtml(p.code)}</td>
+                <td>${p.image_url
+                        ? `<img src="${escapeHtml(p.image_url)}" alt="" class="thumb" onerror="this.outerHTML='<div class=\'thumb-empty\'><i class=\'fas fa-image\'></i></div>'">`
+                        : `<div class="thumb-empty"><i class="fas fa-image"></i></div>`}</td>
+                <td>${escapeHtml(p.name)}</td>
+                <td>${escapeHtml(p.category)}</td>
+                <td>${formatMoney(p.price)}</td>
+                <td>${p.stock}</td>
+                <td><span class="status ${p.status_class}">${p.status_label}</span></td>
+                <td>
+                    <button class="btn edit" onclick="editProduct(${p.id})">Edit</button>
