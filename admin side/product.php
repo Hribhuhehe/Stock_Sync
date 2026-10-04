@@ -808,3 +808,87 @@ form.addEventListener('submit', async function(e){
     if(isNaN(stock) || stock < 0){
         document.getElementById('stockError').style.display = 'block';
         hasError = true;
+    }
+
+    if(hasError) return;
+
+    const payload = {
+        action: editingId ? 'update' : 'create',
+        name: name,
+        description: description,
+        category: category,
+        supplier: supplier,
+        price: price,
+        stock: stock,
+        reorder_level: isNaN(reorder) ? 10 : reorder
+    };
+
+    if(editingId) payload.id = editingId;
+
+    try {
+        const result = await apiPost('products', payload);
+
+        // A new product gets its id back; an edit already has one.
+        const productId = editingId || (result && result.id);
+
+        if(pendingImage && productId){
+            await uploadImage(productId, pendingImage);
+        }
+
+        showMessage(editingId ? 'Product updated successfully.' : 'Product added successfully.');
+        closeModal();
+        renderTable();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+});
+
+/* The picture is chosen first and sent once the product row exists,
+   because the upload needs a product id to attach to. */
+let pendingImage = null;
+
+document.getElementById('prodImage').addEventListener('change', function(){
+    const file = this.files[0];
+    if(!file) return;
+
+    if(file.size > 3 * 1024 * 1024){
+        showMessage('Image must be under 3MB.', true);
+        this.value = '';
+        return;
+    }
+
+    pendingImage = file;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById('imagePreview').innerHTML = `<img src="${e.target.result}" alt="">`;
+    };
+    reader.readAsDataURL(file);
+});
+
+async function uploadImage(productId, file){
+    const formData = new FormData();
+    formData.append('kind', 'product');
+    formData.append('product_id', productId);
+    formData.append('image', file);
+
+    const response = await fetch('../api/upload.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: formData
+    });
+
+    const result = await response.json();
+    if(!result.success) throw new Error(result.message);
+}
+
+// simple live search across name/category/id - handled by the database
+searchInput.addEventListener('input', renderTable);
+
+loadDropdowns();
+renderTable();
+
+</script>
+
+</body>
+</html>
