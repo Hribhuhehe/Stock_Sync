@@ -718,3 +718,93 @@ async function renderTable(){
                 <td><span class="status ${p.status_class}">${p.status_label}</span></td>
                 <td>
                     <button class="btn edit" onclick="editProduct(${p.id})">Edit</button>
+                    <button class="btn delete" onclick="deleteProduct(${p.id})">Delete</button>
+                </td>
+            </tr>
+        `).join('') : `<tr><td colspan="8" class="no-results">No products match your search.</td></tr>`;
+
+        updateCounts(products);
+
+    } catch(err){
+        tableBody.innerHTML = `<tr><td colspan="8" class="no-results">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function updateCounts(products){
+    let inStock = 0, low = 0, out = 0;
+
+    products.forEach(p => {
+        if(p.status_class === 'instock') inStock++;
+        else if(p.status_class === 'lowstock') low++;
+        else if(p.status_class === 'outstock') out++;
+    });
+
+    document.getElementById('totalCount').textContent = products.length;
+    document.getElementById('inStockCount').textContent = inStock;
+    document.getElementById('lowStockCount').textContent = low;
+    document.getElementById('outStockCount').textContent = out;
+}
+
+/* Open the modal pre-filled so a product can be edited */
+async function editProduct(id){
+    try {
+        const p = await apiGet('products', { action:'get', id: id });
+
+        editingId = id;
+        document.getElementById('modalTitle').textContent = 'Edit Product';
+        document.getElementById('prodName').value = p.name;
+        document.getElementById('prodDescription').value = p.description || '';
+        document.getElementById('prodCategory').value = p.category;
+        document.getElementById('prodSupplier').value = p.supplier || '';
+        document.getElementById('prodPrice').value = p.price;
+        document.getElementById('prodStock').value = p.stock;
+        document.getElementById('prodReorder').value = p.reorder_level;
+
+        document.getElementById('imagePreview').innerHTML = p.image_url
+            ? `<img src="${escapeHtml(p.image_url)}" alt="">`
+            : '<i class="fas fa-image"></i>';
+
+        openModal();
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+async function deleteProduct(id){
+    if(!confirm('Are you sure you want to delete this product?')) return;
+
+    try {
+        await apiPost('products', { action:'delete', id: id });
+        showMessage('Product deleted successfully.');
+        renderTable();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    clearErrors();
+
+    const name = document.getElementById('prodName').value.trim();
+    const description = document.getElementById('prodDescription').value.trim();
+    const category = document.getElementById('prodCategory').value;
+    const supplier = document.getElementById('prodSupplier').value;
+    const price = parseFloat(document.getElementById('prodPrice').value);
+    const stock = parseInt(document.getElementById('prodStock').value, 10);
+    const reorder = parseInt(document.getElementById('prodReorder').value, 10);
+
+    let hasError = false;
+
+    if(!name){
+        document.getElementById('nameError').style.display = 'block';
+        hasError = true;
+    }
+    if(isNaN(price) || price < 0){
+        document.getElementById('priceError').style.display = 'block';
+        hasError = true;
+    }
+    if(isNaN(stock) || stock < 0){
+        document.getElementById('stockError').style.display = 'block';
+        hasError = true;
