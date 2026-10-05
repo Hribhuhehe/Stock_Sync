@@ -88,3 +88,93 @@ body{
 
 /* Navbar */
 
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.navbar h1{
+    color:#111827;
+}
+
+.profile{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.profile img{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+}
+
+/* Header */
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.header-actions{
+    display:flex;
+    gap:10px;
+}
+
+.add-btn{
+    background:#e6a11b;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+.secondary-btn{
+    background:white;
+    color:#374151;
+    border:1px solid #e5e7eb;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+/* Search / filter row */
+
+.filter-row{
+    display:flex;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.search-box{
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    flex:1;
+}
+
+.search-box input{
+    width:100%;
+    border:none;
+    outline:none;
+    font-size:16px;
+}
+
+.filter-select{
+    background:white;
+    border-radius:15px;
+    padding:15px;
+    border:none;
+    font-size:15px;
+    color:#374151;
+    min-width:180px;
+}
+
+/* Cards */
