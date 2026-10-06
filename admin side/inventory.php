@@ -268,3 +268,93 @@ table td{
 }
 
 .adjust{
+    background:#3b82f6;
+    color:white;
+}
+
+.history{
+    background:#f3f4f6;
+    color:#374151;
+}
+
+.no-results{
+    text-align:center;
+    color:#64748b;
+    padding:20px !important;
+}
+
+/* Responsive */
+
+@media(max-width:1000px){
+
+.cards{
+    grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+@media(max-width:768px){
+
+.sidebar{
+    display:none;
+}
+
+.main{
+    margin-left:0;
+}
+
+.cards{
+    grid-template-columns:1fr;
+}
+
+.filter-row{
+    flex-direction:column;
+}
+
+}
+
+/* Modal */
+
+.modal-overlay{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(17,24,39,.5);
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+}
+
+.modal-overlay.open{
+    display:flex;
+}
+
+.modal{
+    background:white;
+    width:100%;
+    max-width:420px;
+    border-radius:16px;
+    padding:25px;
+    max-height:90vh;
+    overflow-y:auto;
+}
+
+.modal h3{
+    margin-bottom:6px;
+    color:#111827;
+}
+
+.modal .modal-sub{
+    color:#64748b;
+    font-size:13px;
+    margin-bottom:20px;
+}
+
+.form-group{
+    margin-bottom:16px;
+}
+
+.form-group label{
