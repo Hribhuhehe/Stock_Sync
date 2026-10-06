@@ -178,3 +178,93 @@ body{
 }
 
 /* Cards */
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+}
+
+.card h4{
+    color:#64748b;
+}
+
+.card h2{
+    margin-top:10px;
+}
+
+.card.alert h2{
+    color:#dc2626;
+}
+
+.card.warn h2{
+    color:#b45309;
+}
+
+/* Table */
+
+.table-container{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table th{
+    background:#f3e8c8;
+    padding:15px;
+    text-align:left;
+    white-space:nowrap;
+}
+
+table td{
+    padding:15px;
+    border-bottom:1px solid #eee;
+    white-space:nowrap;
+}
+
+.status{
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:13px;
+}
+
+.instock{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.lowstock{
+    background:#fef3c7;
+    color:#b45309;
+}
+
+.outstock{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+.qty-cell{
+    font-weight:600;
+}
+
+.btn{
+    border:none;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.adjust{
