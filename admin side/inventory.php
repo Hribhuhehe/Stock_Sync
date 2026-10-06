@@ -358,3 +358,93 @@ table td{
 }
 
 .form-group label{
+    display:block;
+    margin-bottom:6px;
+    font-size:14px;
+    color:#374151;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    font-size:14px;
+    outline:none;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+    border-color:#e6a11b;
+}
+
+.toggle-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:16px;
+}
+
+.toggle-btn{
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #e5e7eb;
+    background:white;
+    color:#374151;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.toggle-btn.active[data-type="in"]{
+    background:#dcfce7;
+    border-color:#15803d;
+    color:#15803d;
+}
+
+.toggle-btn.active[data-type="out"]{
+    background:#fee2e2;
+    border-color:#dc2626;
+    color:#dc2626;
+}
+
+.form-error{
+    color:#dc2626;
+    font-size:12px;
+    margin-top:4px;
+    display:none;
+}
+
+.modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:10px;
+}
+
+.cancel-btn{
+    background:#f3f4f6;
+    color:#374151;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.save-btn{
+    background:#e6a11b;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+</style>
+</head>
+<body>
+<?php $activePage = 'inventory'; include '../includes/admin-sidebar.php'; ?>
+
+<!-- Main Content -->
