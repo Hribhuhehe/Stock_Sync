@@ -538,3 +538,93 @@ Adjust Stock
 
 </div>
 
+<!-- Adjust Stock Modal -->
+
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal">
+<h3>Adjust Stock</h3>
+<div class="modal-sub">Record stock coming in or going out for a product.</div>
+
+<form id="adjustForm">
+
+<div class="form-group">
+<label for="prodSelect">Product</label>
+<select id="prodSelect"></select>
+</div>
+
+<div class="form-group">
+<label>Adjustment Type</label>
+<div class="toggle-row">
+<button type="button" class="toggle-btn active" data-type="in">Stock In</button>
+<button type="button" class="toggle-btn" data-type="out">Stock Out</button>
+</div>
+</div>
+
+<div class="form-group">
+<label for="adjustQty">Quantity</label>
+<input type="number" id="adjustQty" min="1" placeholder="e.g. 25">
+<div class="form-error" id="qtyError">Enter a valid quantity.</div>
+</div>
+
+<div class="form-group">
+<label for="adjustReason">Reason (optional)</label>
+<input type="text" id="adjustReason" placeholder="e.g. New shipment received">
+</div>
+
+<div class="modal-actions">
+<button type="button" class="cancel-btn" id="closeAdjustModal">Cancel</button>
+<button type="submit" class="save-btn">Save Adjustment</button>
+</div>
+
+</form>
+
+</div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'admin-login.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+const modalOverlay = document.getElementById('modalOverlay');
+const openBtn = document.getElementById('openAdjustModal');
+const closeBtn = document.getElementById('closeAdjustModal');
+const form = document.getElementById('adjustForm');
+const tableBody = document.getElementById('inventoryTableBody');
+const searchInput = document.getElementById('searchInput');
+const statusFilter = document.getElementById('statusFilter');
+const prodSelect = document.getElementById('prodSelect');
+const toggleBtns = document.querySelectorAll('.toggle-btn');
+
+let adjustType = 'in';
+let inventoryList = [];
+
+function refreshProductSelect(){
+    prodSelect.innerHTML = inventoryList.map(item =>
+        `<option value="${item.id}">${escapeHtml(item.code)} - ${escapeHtml(item.name)}</option>`
+    ).join('');
+}
+
+function openModal(){
+    refreshProductSelect();
+    modalOverlay.classList.add('open');
+    document.getElementById('adjustQty').focus();
+}
+
+function closeModal(){
+    modalOverlay.classList.remove('open');
+    form.reset();
+    setAdjustType('in');
+    clearErrors();
+}
+
+function clearErrors(){
+    document.querySelectorAll('.form-error').forEach(el => el.style.display = 'none');
+}
+
+function setAdjustType(type){
+    adjustType = type;
+    toggleBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+    });
