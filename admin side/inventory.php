@@ -448,3 +448,93 @@ table td{
 <?php $activePage = 'inventory'; include '../includes/admin-sidebar.php'; ?>
 
 <!-- Main Content -->
+
+<div class="main">
+
+<div class="navbar">
+<h1>Inventory Management</h1>
+
+<div class="profile">
+<i class="fas fa-user-circle fa-2x"></i>
+<span>Admin</span>
+</div>
+</div>
+
+<div class="header">
+<h2>Stock Overview</h2>
+
+<div class="header-actions">
+<button class="secondary-btn" id="exportBtn">
+<i class="fas fa-download"></i>
+Export
+</button>
+<button class="add-btn" id="openAdjustModal">
+<i class="fas fa-right-left"></i>
+Adjust Stock
+</button>
+</div>
+</div>
+
+<div class="filter-row">
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search by product, ID or warehouse...">
+</div>
+
+<select class="filter-select" id="statusFilter">
+<option value="all">All Statuses</option>
+<option value="instock">In Stock</option>
+<option value="lowstock">Low Stock</option>
+<option value="outstock">Out of Stock</option>
+</select>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<h4>Total Stock Units</h4>
+<h2 id="totalUnits">365</h2>
+</div>
+
+<div class="card">
+<h4>Total SKUs</h4>
+<h2 id="totalSkus">4</h2>
+</div>
+
+<div class="card warn">
+<h4>Low Stock Items</h4>
+<h2 id="lowStockCount">1</h2>
+</div>
+
+<div class="card alert">
+<h4>Out of Stock Items</h4>
+<h2 id="outStockCount">1</h2>
+</div>
+
+</div>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Product Name</th>
+<th>Warehouse</th>
+<th>Quantity</th>
+<th>Reorder Level</th>
+<th>Last Updated</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="inventoryTableBody">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
