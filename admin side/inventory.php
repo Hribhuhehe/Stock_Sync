@@ -628,3 +628,93 @@ function setAdjustType(type){
     toggleBtns.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.type === type);
     });
+}
+
+toggleBtns.forEach(btn => {
+    btn.addEventListener('click', () => setAdjustType(btn.dataset.type));
+});
+
+openBtn.addEventListener('click', openModal);
+closeBtn.addEventListener('click', closeModal);
+
+modalOverlay.addEventListener('click', (e) => {
+    if(e.target === modalOverlay) closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+});
+
+/* Draw the stock table from the database */
+async function renderTable(){
+    try {
+        inventoryList = await apiGet('inventory', {
+            search: searchInput.value.trim(),
+            status: statusFilter.value
+        });
+
+        tableBody.innerHTML = inventoryList.length ? inventoryList.map(item => `
+            <tr data-id="${item.id}" data-reorder="${item.reorder_level}">
+                <td>${escapeHtml(item.code)}</td>
+                <td>${escapeHtml(item.name)}</td>
+                <td>${escapeHtml(item.warehouse)}</td>
+                <td class="qty-cell">${item.stock}</td>
+                <td>${item.reorder_level}</td>
+                <td>${escapeHtml(item.last_updated)}</td>
+                <td><span class="status ${item.status_class}">${item.status_label}</span></td>
+                <td>
+                    <button class="btn adjust" onclick="adjustProduct(${item.id})">Adjust</button>
+                    <button class="btn history" onclick="showHistory(${item.id})">History</button>
+                </td>
+            </tr>
+        `).join('') : `<tr><td colspan="8" class="no-results">No inventory items match your filters.</td></tr>`;
+
+        updateCounts();
+
+    } catch(err){
+        tableBody.innerHTML = `<tr><td colspan="8" class="no-results">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function updateCounts(){
+    let totalUnits = 0, low = 0, out = 0;
+
+    inventoryList.forEach(item => {
+        totalUnits += parseInt(item.stock, 10) || 0;
+        if(item.status_class === 'lowstock') low++;
+        else if(item.status_class === 'outstock') out++;
+    });
+
+    document.getElementById('totalUnits').textContent = totalUnits;
+    document.getElementById('totalSkus').textContent = inventoryList.length;
+    document.getElementById('lowStockCount').textContent = low;
+    document.getElementById('outStockCount').textContent = out;
+}
+
+function adjustProduct(id){
+    openModal();
+    prodSelect.value = id;
+}
+
+/* Real stock movement history, straight from the database */
+async function showHistory(id){
+    try {
+        const moves = await apiGet('inventory', { action:'history', product_id: id });
+
+        if(!moves.length){
+            alert('No stock movements recorded for this product yet.');
+            return;
+        }
+
+        const lines = moves.map(m =>
+            `${m.created_label}  ${m.type.toUpperCase()} ${m.quantity}` +
+            (m.note ? `  (${m.note})` : '') +
+            (m.user_name ? `  by ${m.user_name}` : '')
+        ).join('\n');
+
+        alert('Stock history:\n\n' + lines);
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
