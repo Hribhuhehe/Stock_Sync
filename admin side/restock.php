@@ -358,3 +358,93 @@ tr:hover{
 }
 
 .form-group input,
+.form-group select{
+    width:100%;
+    padding:11px 13px;
+    border-radius:9px;
+    border:1px solid var(--border);
+    font-size:14px;
+    font-family:inherit;
+    color:var(--text-primary);
+    background:#fff;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+    outline:none;
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(245,166,35,0.15);
+}
+
+.modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top:22px;
+}
+
+.btn-secondary{
+    flex:1;
+    background:#fff;
+    color:var(--text-primary);
+    border:1px solid var(--border);
+    padding:12px 20px;
+    border-radius:9px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.btn-secondary:hover{ background:var(--bg); }
+
+.modal-actions .add-btn{
+    flex:1;
+    justify-content:center;
+}
+
+/* Responsive */
+
+@media(max-width:1000px){
+
+.cards{
+    grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+@media(max-width:768px){
+
+.sidebar{
+    display:none;
+}
+
+.main{
+    margin-left:0;
+    padding:15px;
+}
+
+.cards{
+    grid-template-columns:1fr;
+}
+
+.header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:15px;
+}
+
+.form-row{
+    grid-template-columns:1fr;
+}
+}
+
+/* Action buttons - kept on one line in every table */
+
+td .actions{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:nowrap;
+}
+
+td.actions-cell,
+table td:last-child{
