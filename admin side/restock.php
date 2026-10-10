@@ -268,3 +268,93 @@ tr:hover{
 }
 
 .edit{
+    background:#3b82f6;
+}
+
+.delete{
+    background:#ef4444;
+}
+
+.view:hover{
+    background:#059669;
+}
+
+.edit:hover{
+    background:#2563eb;
+}
+
+.delete:hover{
+    background:#dc2626;
+}
+
+/* ---------- Modal ---------- */
+
+.modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(26,29,35,0.5);
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:20px;
+}
+
+.modal-overlay.open{ display:flex; }
+
+.modal-box{
+    background:var(--card);
+    width:100%;
+    max-width:460px;
+    border-radius:16px;
+    padding:28px 28px 24px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+    animation:modalIn .18s ease-out;
+}
+
+@keyframes modalIn{
+    from{ opacity:0; transform:translateY(-10px) scale(0.98); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+.modal-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+}
+
+.modal-head h3{ font-size:18px; font-weight:800; }
+
+.modal-close{
+    width:32px; height:32px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:16px;
+    color:var(--text-secondary);
+}
+
+.modal-close:hover{ background:var(--gold-light); color:var(--gold-dark); }
+
+.form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+}
+
+.form-group{ margin-bottom:16px; }
+
+.form-group label{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:6px;
+    color:var(--text-primary);
+}
+
+.form-group input,
