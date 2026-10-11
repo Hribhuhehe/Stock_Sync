@@ -448,3 +448,93 @@ td .actions{
 
 td.actions-cell,
 table td:last-child{
+    white-space:nowrap;
+}
+
+.btn i{
+    pointer-events:none;
+}
+
+/* Restock line builder */
+
+.line-builder{
+    display:grid;
+    grid-template-columns:1fr 90px auto;
+    gap:8px;
+    align-items:center;
+}
+
+.link-btn{
+    background:none;
+    border:none;
+    color:#e6a11b;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    padding:8px 0 0;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.link-btn:hover{ text-decoration:underline; }
+
+.lines-wrap{
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:14px;
+}
+
+.lines-table{ width:100%; border-collapse:collapse; font-size:13px; }
+.lines-table th{ background:#f9fafb; padding:9px 12px; text-align:left; font-weight:600; color:#6b7280; }
+.lines-table td{ padding:9px 12px; border-top:1px solid #f3f4f6; }
+.lines-empty{ text-align:center; color:#9ca3af; padding:18px !important; }
+
+.line-remove{
+    background:none;
+    border:none;
+    color:#ef4444;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.order-total{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 14px;
+    background:#f3e8c8;
+    border-radius:10px;
+    margin-bottom:16px;
+    font-size:15px;
+}
+
+.status.received{ background:#dcfce7; color:#15803d; }
+.status.ordered{ background:#dbeafe; color:#1d4ed8; }
+.status.pending{ background:#fef3c7; color:#b45309; }
+.status.cancelled{ background:#fee2e2; color:#dc2626; }
+</style>
+
+</head>
+<body>
+<?php $activePage = 'restock'; include '../includes/admin-sidebar.php'; ?>
+
+<!-- Main Content -->
+
+<div class="main">
+
+<div class="navbar">
+<h1>Restock Orders</h1>
+
+<div class="profile">
+<i class="fas fa-user-circle fa-2x"></i>
+<span>Admin</span>
+</div>
+</div>
+
+<!-- Header -->
+
+<div class="header">
+    <h2>All Restock Orders</h2>
+
