@@ -538,3 +538,93 @@ table td:last-child{
 <div class="header">
     <h2>All Restock Orders</h2>
 
+    <button class="add-btn" onclick="openOrderModal()">
+        <i class="fas fa-plus"></i>
+        Create Order
+    </button>
+</div>
+
+<!-- Search -->
+
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search restock orders..." oninput="filterOrders()">
+</div>
+
+<!-- Statistics -->
+
+<div class="cards">
+
+    <div class="card">
+        <h4>Total Restock Orders</h4>
+        <h2 id="statTotal">0</h2>
+    </div>
+
+    <div class="card">
+        <h4>Received</h4>
+        <h2 id="statReceived">0</h2>
+    </div>
+
+    <div class="card">
+        <h4>Pending</h4>
+        <h2 id="statPending">0</h2>
+    </div>
+
+    <div class="card">
+        <h4>Ordered</h4>
+        <h2 id="statOrdered">0</h2>
+    </div>
+
+</div>
+
+<!-- Orders Table -->
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+    <th>Order ID</th>
+    <th>Supplier</th>
+    <th>Items</th>
+    <th>Units</th>
+    <th>Total Cost</th>
+    <th>Expected</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="orderTableBody">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- Create Order Modal -->
+<div class="modal-overlay" id="orderModalOverlay">
+  <div class="modal-box" style="max-width:640px;">
+    <div class="modal-head">
+      <h3>Raise Restock Order</h3>
+      <button class="modal-close" onclick="closeOrderModal()"><i class="ti ti-x"></i></button>
+    </div>
+
+    <form id="orderForm" onsubmit="return handleAddOrder(event)">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="orderSupplier">Supplier</label>
+          <select id="orderSupplier" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="orderExpected">Expected Delivery</label>
+          <input type="date" id="orderExpected">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Products to Order</label>
