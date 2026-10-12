@@ -718,3 +718,93 @@ async function renderOrders(){
             </td>
         </tr>
         `).join('') : `<tr><td colspan="8" style="text-align:center;padding:30px;color:#9ca3af;">No restock orders yet</td></tr>`;
+
+        updateStats(orders);
+
+    } catch(err){
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#9ca3af;">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function updateStats(orders){
+    document.getElementById("statTotal").textContent = orders.length;
+    document.getElementById("statReceived").textContent = orders.filter(o => o.status === "Received").length;
+    document.getElementById("statPending").textContent = orders.filter(o => o.status === "Pending").length;
+    document.getElementById("statOrdered").textContent = orders.filter(o => o.status === "Ordered").length;
+}
+
+function filterOrders(){ renderOrders(); }
+
+/* ---------- View / receive / delete ---------- */
+
+async function viewOrder(id){
+    try {
+        const o = await apiGet('restock', { action:'get', id: id });
+
+        const lines = o.items.map(i =>
+            `  ${i.product_name}  ordered ${i.quantity_ordered}` +
+            (Number(i.quantity_received) > 0 ? `, received ${i.quantity_received}` : '') +
+            `  @ Rs ${i.unit_cost}`
+        ).join("\n");
+
+        alert(
+            "Restock Order: " + o.code +
+            "\nSupplier: " + o.supplier_name +
+            "\nStatus: " + o.status +
+            "\nRaised by: " + (o.created_by_name || '-') +
+            "\nExpected: " + (o.expected_date || '-') +
+            (o.received_by_name ? "\nReceived by: " + o.received_by_name : '') +
+            "\n\nItems:\n" + lines +
+            "\n\nTotal cost: Rs " + o.total_cost +
+            (o.note ? "\nNote: " + o.note : '')
+        );
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+async function receiveOrder(id){
+    if(!confirm('Receive the full ordered quantity into stock?\n\nThis will increase the stock of every product on this order.')) return;
+
+    try {
+        const result = await apiPost('restock', { action:'receive', id: id });
+        showMessage('Stock received successfully.');
+        renderOrders();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+async function deleteOrder(id){
+    if(!confirm("Delete this restock order?")) return;
+
+    try {
+        await apiPost('restock', { action:'delete', id: id });
+        showMessage('Restock order deleted.');
+        renderOrders();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+/* ---------- Building a new order ---------- */
+
+async function loadPickers(){
+    try {
+        [supplierList, productList] = await Promise.all([
+            apiGet('suppliers'),
+            apiGet('products')
+        ]);
+
+        document.getElementById('orderSupplier').innerHTML =
+            '<option value="">- choose a supplier -</option>' +
+            supplierList.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+
+        document.getElementById('lineProduct').innerHTML =
+            productList.map(p =>
+                `<option value="${p.id}">${escapeHtml(p.name)} (${p.stock} in stock)</option>`
+            ).join('');
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
