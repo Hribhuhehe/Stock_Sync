@@ -628,3 +628,93 @@ table td:last-child{
 
       <div class="form-group">
         <label>Products to Order</label>
+        <div class="line-builder">
+          <select id="lineProduct"></select>
+          <input type="number" id="lineQty" min="1" value="1" placeholder="Qty">
+          <button type="button" class="btn-secondary" onclick="addLine()">
+            <i class="fas fa-plus"></i> Add
+          </button>
+        </div>
+        <button type="button" class="link-btn" onclick="fillFromLowStock()">
+          <i class="fas fa-wand-magic-sparkles"></i> Fill from low-stock suggestions
+        </button>
+      </div>
+
+      <div class="lines-wrap">
+        <table class="lines-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Unit Cost</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lineTableBody">
+            <tr><td colspan="5" class="lines-empty">No products added yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="order-total">
+        <span>Estimated Total</span>
+        <strong id="orderTotal">Rs 0</strong>
+      </div>
+
+      <div class="form-group">
+        <label for="orderNote">Note (optional)</label>
+        <input type="text" id="orderNote" placeholder="e.g. urgent restock before the weekend">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeOrderModal()">Cancel</button>
+        <button type="submit" class="add-btn"><i class="fas fa-paper-plane"></i> Raise Order</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'admin-login.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+let supplierList = [];
+let productList  = [];
+let orderLines   = [];   // what is being ordered, built up in the modal
+
+/* ---------- The list of restock orders ---------- */
+
+async function renderOrders(){
+    const tbody = document.getElementById("orderTableBody");
+
+    try {
+        const orders = await apiGet('restock', {
+            search: document.getElementById("searchInput").value.trim()
+        });
+
+        tbody.innerHTML = orders.length ? orders.map(o => `
+        <tr>
+            <td>${escapeHtml(o.code)}</td>
+            <td>${escapeHtml(o.supplier_name)}</td>
+            <td>${o.item_count}</td>
+            <td>${o.total_units}</td>
+            <td>${formatMoney(o.total_cost)}</td>
+            <td>${o.expected_date ? escapeHtml(o.expected_date) : '-'}</td>
+            <td><span class="status ${o.status.toLowerCase()}">${escapeHtml(o.status)}</span></td>
+            <td class="actions-cell">
+                <div class="actions">
+                    <button class="btn view" onclick="viewOrder(${o.id})" title="View"><i class="fas fa-eye"></i></button>
+                    ${o.status === 'Pending' || o.status === 'Ordered'
+                        ? `<button class="btn edit" onclick="receiveOrder(${o.id})" title="Receive stock"><i class="fas fa-truck-ramp-box"></i></button>`
+                        : ''}
+                    ${o.status !== 'Received'
+                        ? `<button class="btn delete" onclick="deleteOrder(${o.id})" title="Delete"><i class="fas fa-trash"></i></button>`
+                        : ''}
+                </div>
+            </td>
+        </tr>
+        `).join('') : `<tr><td colspan="8" style="text-align:center;padding:30px;color:#9ca3af;">No restock orders yet</td></tr>`;
