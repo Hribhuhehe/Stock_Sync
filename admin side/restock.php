@@ -898,3 +898,62 @@ function openOrderModal(){
     orderLines = [];
     renderLines();
     document.getElementById('orderForm').reset();
+    orderOverlay.classList.add('open');
+    document.getElementById('orderSupplier').focus();
+}
+
+function closeOrderModal(){
+    orderOverlay.classList.remove('open');
+    orderLines = [];
+}
+
+orderOverlay.addEventListener('click', function(e){
+    if(e.target === orderOverlay) closeOrderModal();
+});
+
+document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && orderOverlay.classList.contains('open')) closeOrderModal();
+});
+
+async function handleAddOrder(e){
+    e.preventDefault();
+
+    const supplierId = document.getElementById('orderSupplier').value;
+
+    if(!supplierId){
+        showMessage('Please choose a supplier.', true);
+        return false;
+    }
+    if(!orderLines.length){
+        showMessage('Add at least one product to the order.', true);
+        return false;
+    }
+
+    try {
+        const result = await apiPost('restock', {
+            action: 'create',
+            supplier_id: supplierId,
+            expected_date: document.getElementById('orderExpected').value,
+            note: document.getElementById('orderNote').value.trim(),
+            items: orderLines.map(l => ({ product_id: l.product_id, quantity: l.quantity }))
+        });
+
+        showMessage('Restock order ' + result.code + ' created.');
+        closeOrderModal();
+        renderOrders();
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+
+    return false;
+}
+
+document.getElementById("searchInput").addEventListener('input', renderOrders);
+
+loadPickers();
+renderOrders();
+
+</script>
+</body>
+</html>
