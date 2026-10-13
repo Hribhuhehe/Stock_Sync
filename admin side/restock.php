@@ -808,3 +808,93 @@ async function loadPickers(){
     } catch(err){
         showMessage(err.message, true);
     }
+}
+
+function addLine(productId, quantity){
+    const id = productId || document.getElementById('lineProduct').value;
+    const qty = parseInt(quantity || document.getElementById('lineQty').value, 10) || 0;
+
+    if(!id || qty <= 0){
+        showMessage('Choose a product and a quantity.', true);
+        return;
+    }
+
+    const product = productList.find(p => String(p.id) === String(id));
+    if(!product) return;
+
+    // Adding the same product again just tops up its quantity.
+    const existing = orderLines.find(l => String(l.product_id) === String(id));
+    if(existing){
+        existing.quantity += qty;
+    } else {
+        const cost = Number(product.cost_price) > 0 ? Number(product.cost_price) : Number(product.price);
+        orderLines.push({
+            product_id: product.id,
+            name: product.name,
+            quantity: qty,
+            cost: cost
+        });
+    }
+
+    document.getElementById('lineQty').value = 1;
+    renderLines();
+}
+
+function removeLine(productId){
+    orderLines = orderLines.filter(l => String(l.product_id) !== String(productId));
+    renderLines();
+}
+
+function renderLines(){
+    const tbody = document.getElementById('lineTableBody');
+
+    if(!orderLines.length){
+        tbody.innerHTML = `<tr><td colspan="5" class="lines-empty">No products added yet</td></tr>`;
+        document.getElementById('orderTotal').textContent = formatMoney(0);
+        return;
+    }
+
+    let total = 0;
+
+    tbody.innerHTML = orderLines.map(l => {
+        const subtotal = l.quantity * l.cost;
+        total += subtotal;
+        return `
+        <tr>
+            <td>${escapeHtml(l.name)}</td>
+            <td>${l.quantity}</td>
+            <td>${formatMoney(l.cost)}</td>
+            <td>${formatMoney(subtotal)}</td>
+            <td><button type="button" class="line-remove" onclick="removeLine(${l.product_id})"><i class="fas fa-xmark"></i></button></td>
+        </tr>`;
+    }).join('');
+
+    document.getElementById('orderTotal').textContent = formatMoney(total);
+}
+
+/* Pre-fill the order with everything that is below its reorder level */
+async function fillFromLowStock(){
+    try {
+        const suggestions = await apiGet('restock', { action:'suggest' });
+
+        if(!suggestions.length){
+            showMessage('Nothing is below its reorder level right now.');
+            return;
+        }
+
+        suggestions.forEach(s => addLine(s.id, s.suggested_quantity));
+        showMessage(suggestions.length + ' low-stock product(s) added.');
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+/* ---------- Modal controls ---------- */
+
+const orderOverlay = document.getElementById('orderModalOverlay');
+
+function openOrderModal(){
+    orderLines = [];
+    renderLines();
+    document.getElementById('orderForm').reset();
