@@ -178,3 +178,93 @@ tr:hover{ background:#fafafa; }
 .delete{ background:#ef4444; }
 
 /* Count sheet */
+
+.count-input{
+    width:90px;
+    padding:8px 10px;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    font-size:14px;
+    font-family:inherit;
+    outline:none;
+    text-align:center;
+}
+
+.count-input:focus{ border-color:#e6a11b; }
+
+.diff{
+    font-weight:700;
+    font-size:14px;
+}
+
+.diff.zero{ color:#9ca3af; }
+.diff.plus{ color:#15803d; }
+.diff.minus{ color:#dc2626; }
+
+.audit-banner{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-left:4px solid #e6a11b;
+    border-radius:12px;
+    padding:18px 22px;
+    margin-bottom:22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+}
+
+.audit-banner h3{ color:#111827; margin-bottom:4px; }
+.audit-banner p{ color:#6b7280; font-size:14px; }
+.audit-banner .actions{ display:flex; gap:10px; }
+
+.empty{
+    text-align:center;
+    padding:40px 20px;
+    color:#9ca3af;
+}
+
+.note-input{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    font-size:13px;
+    font-family:inherit;
+    outline:none;
+}
+
+.note-input:focus{ border-color:#e6a11b; }
+
+/* Toast */
+
+.toast{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    background:#111827;
+    color:white;
+    padding:14px 20px;
+    border-radius:10px;
+    font-size:14px;
+    opacity:0;
+    pointer-events:none;
+    transition:.25s;
+    z-index:2000;
+}
+
+.toast.show{ opacity:1; }
+.toast.error{ background:#dc2626; }
+
+@media(max-width:768px){
+    .main{ padding:15px; }
+    .header{ flex-direction:column; gap:15px; align-items:flex-start; }
+}
+
+</style>
+</head>
+<body>
+
+<?php $activePage = 'audit'; include '../includes/admin-sidebar.php'; ?>
+
