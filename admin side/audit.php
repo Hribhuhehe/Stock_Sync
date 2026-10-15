@@ -268,3 +268,93 @@ tr:hover{ background:#fafafa; }
 
 <?php $activePage = 'audit'; include '../includes/admin-sidebar.php'; ?>
 
+<div class="main">
+
+<div class="navbar">
+    <h1>Stock Audit</h1>
+    <div class="profile">
+        <i class="fas fa-user-circle fa-2x"></i>
+        <span><?php echo e($currentUser['name']); ?></span>
+    </div>
+</div>
+
+<!-- The audit currently being counted, if there is one -->
+<div id="activeAuditArea"></div>
+
+<!-- Summary -->
+<div class="cards">
+    <div class="card">
+        <h4>Total Audits</h4>
+        <h2 id="statTotal">0</h2>
+    </div>
+    <div class="card">
+        <h4>Completed</h4>
+        <h2 id="statCompleted">0</h2>
+    </div>
+    <div class="card">
+        <h4>In Progress</h4>
+        <h2 id="statOpen">0</h2>
+    </div>
+    <div class="card">
+        <h4>Discrepancies Found</h4>
+        <h2 id="statDiscrepancies">0</h2>
+    </div>
+</div>
+
+<!-- Audit history -->
+<div class="table-container">
+    <div class="header" style="margin-bottom:16px;">
+        <h2 style="font-size:17px;">Audit History</h2>
+        <button class="add-btn" onclick="startAudit()">
+            <i class="fas fa-clipboard-check"></i> Start New Audit
+        </button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Audit ID</th>
+                <th>Performed By</th>
+                <th>Items Counted</th>
+                <th>Discrepancies</th>
+                <th>Started</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="auditTableBody"></tbody>
+    </table>
+</div>
+
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'admin-login.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+let activeAudit = null;
+
+/* ---------- Audit history ---------- */
+
+async function renderAudits(){
+    const tbody = document.getElementById('auditTableBody');
+
+    try {
+        const audits = await apiGet('audits');
+
+        tbody.innerHTML = audits.length ? audits.map(a => `
+            <tr>
+                <td>${escapeHtml(a.code)}</td>
+                <td>${escapeHtml(a.performed_by_name || '-')}</td>
+                <td>${a.total_items}</td>
+                <td>${a.discrepancies}</td>
+                <td>${escapeHtml(a.started_at.substring(0, 16))}</td>
+                <td><span class="status ${a.status.toLowerCase().replace(/\s/g, '')}">${escapeHtml(a.status)}</span></td>
+                <td>
+                    <button class="btn view" onclick="viewAudit(${a.id})" title="View report"><i class="fas fa-eye"></i></button>
+                    ${a.status === 'In Progress'
+                        ? `<button class="btn edit" onclick="openAudit(${a.id})" title="Continue counting"><i class="fas fa-pen"></i></button>`
+                        : ''}
+                    ${a.status !== 'Completed'
