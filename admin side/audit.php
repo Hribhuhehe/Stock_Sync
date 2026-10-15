@@ -358,3 +358,93 @@ async function renderAudits(){
                         ? `<button class="btn edit" onclick="openAudit(${a.id})" title="Continue counting"><i class="fas fa-pen"></i></button>`
                         : ''}
                     ${a.status !== 'Completed'
+                        ? `<button class="btn delete" onclick="deleteAudit(${a.id})" title="Delete"><i class="fas fa-trash"></i></button>`
+                        : ''}
+                </td>
+            </tr>
+        `).join('') : `<tr><td colspan="7" class="empty">No audits have been run yet</td></tr>`;
+
+        document.getElementById('statTotal').textContent = audits.length;
+        document.getElementById('statCompleted').textContent = audits.filter(a => a.status === 'Completed').length;
+        document.getElementById('statOpen').textContent = audits.filter(a => a.status === 'In Progress').length;
+        document.getElementById('statDiscrepancies').textContent =
+            audits.reduce((sum, a) => sum + (parseInt(a.discrepancies) || 0), 0);
+
+        // If one is still open, load its count sheet straight away.
+        const open = audits.find(a => a.status === 'In Progress');
+        if(open){
+            openAudit(open.id);
+        } else {
+            activeAudit = null;
+            document.getElementById('activeAuditArea').innerHTML = '';
+        }
+
+    } catch(err){
+        tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+/* ---------- Start an audit (step 1 of the scenario) ---------- */
+
+async function startAudit(){
+    const note = prompt('Give this audit a short note (optional):', '');
+    if(note === null) return;
+
+    try {
+        const result = await apiPost('audits', { action:'start', note: note });
+        showMessage('Audit ' + result.code + ' started with ' + result.total_items + ' products.');
+        renderAudits();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+/* ---------- The count sheet (steps 5-8) ---------- */
+
+async function openAudit(id){
+    try {
+        activeAudit = await apiGet('audits', { action:'get', id: id });
+        renderCountSheet();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+function renderCountSheet(){
+    const area = document.getElementById('activeAuditArea');
+    const a = activeAudit;
+
+    const rows = a.items.map(i => `
+        <tr data-item="${i.id}">
+            <td>${escapeHtml(i.product_code || '-')}</td>
+            <td>${escapeHtml(i.product_name)}</td>
+            <td>${escapeHtml(i.warehouse || '-')}</td>
+            <td><strong>${i.system_count}</strong></td>
+            <td>
+                <input type="number" class="count-input" min="0"
+                       value="${i.physical_count === null ? '' : i.physical_count}"
+                       data-system="${i.system_count}"
+                       oninput="updateDiff(this)">
+            </td>
+            <td><span class="diff ${diffClass(i.physical_count, i.system_count)}">${diffText(i.physical_count, i.system_count)}</span></td>
+            <td><input type="text" class="note-input" value="${escapeHtml(i.note || '')}" placeholder="Reason, if any"></td>
+        </tr>
+    `).join('');
+
+    area.innerHTML = `
+        <div class="audit-banner">
+            <div>
+                <h3>Audit ${escapeHtml(a.code)} is in progress</h3>
+                <p>Enter the physical count you find on the shelf for each product. Leave a box empty if you have not counted it yet.</p>
+            </div>
+            <div class="actions">
+                <button class="btn-secondary" onclick="saveCounts()"><i class="fas fa-floppy-disk"></i> Save Progress</button>
+                <button class="btn-secondary" onclick="cancelAudit()"><i class="fas fa-xmark"></i> Cancel Audit</button>
+                <button class="add-btn" onclick="completeAudit()"><i class="fas fa-check"></i> Complete &amp; Update Stock</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h3>Count Sheet &mdash; ${a.items.length} products</h3>
+            <table>
+                <thead>
