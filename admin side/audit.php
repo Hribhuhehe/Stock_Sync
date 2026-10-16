@@ -538,3 +538,70 @@ async function completeAudit(){
         const result = await apiPost('audits', { action:'complete', audit_id: activeAudit.id });
         showMessage('Audit completed. ' + result.corrected + ' product(s) corrected.');
         renderAudits();
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+async function cancelAudit(){
+    if(!confirm('Cancel this audit? No stock will be changed.')) return;
+
+    try {
+        await apiPost('audits', { action:'cancel', audit_id: activeAudit.id });
+        showMessage('Audit cancelled.');
+        renderAudits();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+async function deleteAudit(id){
+    if(!confirm('Delete this audit?')) return;
+
+    try {
+        await apiPost('audits', { action:'delete', audit_id: id });
+        showMessage('Audit deleted.');
+        renderAudits();
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+/* ---------- The finished report ---------- */
+
+async function viewAudit(id){
+    try {
+        const a = await apiGet('audits', { action:'get', id: id });
+
+        const problems = a.items.filter(i => i.physical_count !== null && Number(i.discrepancy) !== 0);
+
+        const lines = problems.length
+            ? problems.map(i =>
+                `  ${i.product_name}: system ${i.system_count}, counted ${i.physical_count}` +
+                ` (${Number(i.discrepancy) > 0 ? '+' : ''}${i.discrepancy})` +
+                (i.note ? ` - ${i.note}` : '')
+              ).join("\n")
+            : '  No discrepancies found.';
+
+        alert(
+            "Stock Audit Report: " + a.code +
+            "\nStatus: " + a.status +
+            "\nPerformed by: " + (a.performed_by_name || '-') +
+            "\nStarted: " + a.started_at +
+            (a.completed_at ? "\nCompleted: " + a.completed_at : '') +
+            "\nProducts covered: " + a.total_items +
+            "\nDiscrepancies: " + a.discrepancies +
+            "\n\nDiscrepancy detail:\n" + lines +
+            (a.note ? "\n\nNote: " + a.note : '')
+        );
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+renderAudits();
+
+</script>
+</body>
+</html>
