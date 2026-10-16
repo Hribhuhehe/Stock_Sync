@@ -448,3 +448,93 @@ function renderCountSheet(){
             <h3>Count Sheet &mdash; ${a.items.length} products</h3>
             <table>
                 <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Product</th>
+                        <th>Warehouse</th>
+                        <th>System Count</th>
+                        <th>Physical Count</th>
+                        <th>Discrepancy</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>`;
+}
+
+/* Work out the difference live as the manager types */
+function updateDiff(input){
+    const row = input.closest('tr');
+    const cell = row.querySelector('.diff');
+    const system = parseInt(input.dataset.system, 10) || 0;
+
+    if(input.value === ''){
+        cell.textContent = '-';
+        cell.className = 'diff zero';
+        return;
+    }
+
+    const physical = parseInt(input.value, 10) || 0;
+    const difference = physical - system;
+
+    cell.textContent = difference === 0 ? '0' : (difference > 0 ? '+' + difference : String(difference));
+    cell.className = 'diff ' + (difference === 0 ? 'zero' : (difference > 0 ? 'plus' : 'minus'));
+}
+
+function diffText(physical, system){
+    if(physical === null) return '-';
+    const d = physical - system;
+    return d === 0 ? '0' : (d > 0 ? '+' + d : String(d));
+}
+
+function diffClass(physical, system){
+    if(physical === null) return 'zero';
+    const d = physical - system;
+    return d === 0 ? 'zero' : (d > 0 ? 'plus' : 'minus');
+}
+
+/* Collect what is on screen and send it to the server */
+function collectCounts(){
+    const counts = [];
+
+    document.querySelectorAll('#activeAuditArea tr[data-item]').forEach(row => {
+        counts.push({
+            item_id: row.dataset.item,
+            physical_count: row.querySelector('.count-input').value,
+            note: row.querySelector('.note-input').value.trim()
+        });
+    });
+
+    return counts;
+}
+
+async function saveCounts(){
+    try {
+        await apiPost('audits', {
+            action: 'save_counts',
+            audit_id: activeAudit.id,
+            counts: collectCounts()
+        });
+        showMessage('Counts saved. You can come back to this audit later.');
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+/* ---------- Complete (steps 9-11) ---------- */
+
+async function completeAudit(){
+    if(!confirm('Complete this audit?\n\nEvery counted product will have its stock corrected to the physical count you entered. This cannot be undone.')) return;
+
+    try {
+        // Save first so nothing typed is lost.
+        await apiPost('audits', {
+            action: 'save_counts',
+            audit_id: activeAudit.id,
+            counts: collectCounts()
+        });
+
+        const result = await apiPost('audits', { action:'complete', audit_id: activeAudit.id });
+        showMessage('Audit completed. ' + result.corrected + ' product(s) corrected.');
+        renderAudits();
