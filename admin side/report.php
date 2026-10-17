@@ -88,3 +88,93 @@ $currentUser = current_user();
             color: #f5a623;
         }
 
+        .nav-links li.active a {
+            background-color: #fef3d6;
+            color: #d97706;
+            font-weight: 600;
+        }
+
+        .nav-links li a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Area */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .top-bar {
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-btn {
+            background: #ffffff;
+            border: 1px solid #eae7e1;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #2d3142;
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid #eae7e1;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d3142;
+            cursor: pointer;
+        }
+
+        .badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background-color: #f5a623;
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-weight: bold;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+        }
+
+        /* Dropdowns & Modals */
+        .dropdown-menu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #eae7e1;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 260px;
+            display: none;
+            flex-direction: column;
+            z-index: 100;
