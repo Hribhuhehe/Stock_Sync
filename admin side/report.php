@@ -178,3 +178,93 @@ $currentUser = current_user();
             display: none;
             flex-direction: column;
             z-index: 100;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.show {
+            display: flex;
+        }
+
+        .dropdown-header {
+            padding: 12px 16px;
+            background: #fef8ec;
+            border-bottom: 1px solid #eae7e1;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #d97706;
+        }
+
+        .dropdown-item {
+            padding: 12px 16px;
+            color: #2d3142;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f7f5f0;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #ffffff;
+            padding: 6px 14px 6px 6px;
+            border-radius: 30px;
+            border: 1px solid #eae7e1;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background-color: #f5a623;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .content-area {
+            padding: 0 32px 32px 32px;
+        }
+
+        /* Banner Card */
+        .banner-card {
+            background-color: #fef3d6;
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .banner-text h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2d3142;
+            margin-bottom: 6px;
+        }
+
+        .banner-text p {
+            color: #7c7d8d;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-amber {
+            background-color: #f5a623;
+            color: #ffffff;
+            border: none;
