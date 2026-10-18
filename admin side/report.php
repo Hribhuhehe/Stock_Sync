@@ -358,3 +358,93 @@ $currentUser = current_user();
         .table-responsive {
             overflow-x: auto;
             margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eae7e1;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f7f5f0;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pill.low { background-color: #fff3ec; color: #e67e22; }
+        .status-pill.ok { background-color: #edf9f0; color: #2ecc71; }
+
+        .table-header-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+<?php $activePage = 'report'; include '../includes/admin-sidebar.php'; ?>
+
+    <div class="dashboard-container">
+        <!-- Navigation Sidebar -->
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-bar">
+                <button class="menu-btn" id="menuToggle"><i class="fas fa-bars"></i></button>
+                <div class="top-right">
+                    <!-- Notifications -->
+                    <div className="relative">
+                        <div class="notification-btn" id="notifBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge" id="notifBadge">3</span>
+                        </div>
+                        <div class="dropdown-menu" id="notifDropdown">
+                            <div class="dropdown-header">System Notifications</div>
+                            <div class="dropdown-item"><i class="fas fa-exclamation-circle text-warning"></i> 5 items low in stock</div>
+                            <div class="dropdown-item"><i class="fas fa-dolly text-success"></i> Restock orders are listed under Restock Orders</div>
+                            <div class="dropdown-item"><i class="fas fa-user-plus text-info"></i> New user registered</div>
+                        </div>
+                    </div>
+
+                    <!-- User Profile -->
+                    <div className="relative">
+                        <div class="user-profile" id="profileBtn">
+                            <div class="avatar"><i class="fas fa-user"></i></div>
+                            <span id="userNameDisplay">Admin</span>
+                            <i class="fas fa-chevron-down" style="font-size: 0.75rem; color: #8c8d99;"></i>
+                        </div>
+                        <div class="dropdown-menu" id="profileDropdown">
+                            <div class="dropdown-header" id="userRoleHeader">Logged in as Administrator</div>
+                            <a class="dropdown-item" href="user.php"><i class="fas fa-user-cog"></i> Account Settings</a>
+                            <a class="dropdown-item" href="admin-logout.php" style="color: #e74c3c;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Welcome Banner -->
+                <div class="banner-card">
+                    <div class="banner-text">
+                        <h2>System Reports</h2>
+                        <p>Generate, review, and export data summaries for your inventory.</p>
+                        <button id="exportAllBtn" class="btn-amber">
+                            <i class="fas fa-download"></i> Export All Data
+                        </button>
+                    </div>
