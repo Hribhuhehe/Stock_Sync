@@ -268,3 +268,93 @@ $currentUser = current_user();
             background-color: #f5a623;
             color: #ffffff;
             border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .btn-amber:hover {
+            background-color: #e09216;
+        }
+
+        /* White Content Cards */
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid #eae7e1;
+            margin-bottom: 24px;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            color: #2d3142;
+            font-weight: 700;
+        }
+
+        /* Grid */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .report-card-item {
+            text-decoration: none;
+            color: inherit;
+            background: #ffffff;
+            border: 1px solid #eae7e1;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .report-card-item:hover, .report-card-item.active-card {
+            transform: translateY(-4px);
+            border-color: #f5a623;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
+            background-color: #fef8ec;
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+
+        .icon-box.yellow { background-color: #fef8ec; color: #f5a623; }
+        .icon-box.orange { background-color: #fff3ec; color: #e67e22; }
+        .icon-box.green { background-color: #edf9f0; color: #2ecc71; }
+
+        .report-card-item h4 {
+            font-size: 1.05rem;
+            color: #2d3142;
+            margin-bottom: 4px;
+        }
+
+        .report-card-item p {
+            font-size: 0.85rem;
+            color: #8c8d99;
+        }
+
+        /* Data Tables */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 20px;
