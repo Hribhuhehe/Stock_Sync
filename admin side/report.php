@@ -538,3 +538,93 @@ $currentUser = current_user();
                 if (notifDropdown) notifDropdown.classList.remove('show');
             });
         }
+
+        // 2. Sidebar toggle
+        function setupSidebarToggle() {
+            const menuBtn = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (!menuBtn || !sidebar) return;
+
+            menuBtn.addEventListener('click', () => {
+                sidebar.style.display = sidebar.style.display === 'none' ? 'flex' : 'none';
+            });
+        }
+
+        // 3. Dynamic Report Renderer - reads the real database
+        async function switchReport(type) {
+            currentActiveReport = type;
+            const titleElement = document.getElementById('reportTitle');
+            const tableContainer = document.getElementById('tableContainer');
+
+            tableContainer.innerHTML = '<p style="padding:20px;color:#9ca3af;">Loading…</p>';
+
+            try {
+                currentRows = await apiGet('reports', { action: type });
+            } catch (err) {
+                tableContainer.innerHTML = `<p style="padding:20px;color:#dc2626;">${escapeHtml(err.message)}</p>`;
+                return;
+            }
+
+            let html = '';
+
+            if (type === 'inventory') {
+                titleElement.textContent = "Inventory Stock & Valuation Report";
+                html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SKU / ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>In Stock</th>
+                                <th>Unit Price</th>
+                                <th>Valuation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${currentRows.map(item => `
+                                <tr>
+                                    <td>${escapeHtml(item.code)}</td>
+                                    <td>${escapeHtml(item.name)}</td>
+                                    <td>${escapeHtml(item.category)}</td>
+                                    <td>${item.stock}</td>
+                                    <td>${formatMoney(item.price)}</td>
+                                    <td>${formatMoney(item.valuation)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>`;
+
+            } else if (type === 'low-stock') {
+                titleElement.textContent = "Low Stock & Reorder Report";
+                html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SKU / ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Reorder Level</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${currentRows.map(item => `
+                                <tr>
+                                    <td>${escapeHtml(item.code)}</td>
+                                    <td>${escapeHtml(item.name)}</td>
+                                    <td>${escapeHtml(item.category)}</td>
+                                    <td>${item.reorder_level}</td>
+                                    <td>${item.stock}</td>
+                                    <td>${escapeHtml(item.urgency)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>`;
+
+            } else {
+                titleElement.textContent = "Restock Orders Report";
+                html = `
+                    <table>
+                        <thead>
