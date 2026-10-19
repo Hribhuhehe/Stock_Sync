@@ -448,3 +448,93 @@ $currentUser = current_user();
                             <i class="fas fa-download"></i> Export All Data
                         </button>
                     </div>
+                </div>
+
+                <!-- Report Selection Grid -->
+                <div class="card">
+                    <h3>Available Reports</h3>
+                    <div class="reports-grid">
+                        <div class="report-card-item" onclick="switchReport('inventory')">
+                            <div class="icon-box yellow"><i class="fas fa-boxes"></i></div>
+                            <h4>Inventory Report</h4>
+                            <p>View total stock levels and current valuation breakdown.</p>
+                        </div>
+
+                        <div class="report-card-item" onclick="switchReport('low-stock')">
+                            <div class="icon-box orange"><i class="fas fa-exclamation-triangle"></i></div>
+                            <h4>Low Stock Report</h4>
+                            <p>Items reaching critical minimum threshold limits.</p>
+                        </div>
+
+                        <div class="report-card-item" onclick="switchReport('restock')">
+                            <div class="icon-box green"><i class="fas fa-chart-line"></i></div>
+                            <h4>Sales Report</h4>
+                            <p>Complete order summaries and transaction performance.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Data View Section -->
+                <div class="card" id="reportViewContainer">
+                    <div class="table-header-action">
+                        <h3 id="reportTitle">Inventory Report Details</h3>
+                        <button class="btn-amber" id="exportCurrentBtn" style="padding: 6px 14px; font-size: 0.82rem;">
+                            <i class="fas fa-file-csv"></i> Export Current View
+                        </button>
+                    </div>
+                    <div class="table-responsive" id="tableContainer">
+                        <!-- Dynamic Table will render here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript Implementation -->
+    <script>const LOGIN_PAGE = 'admin-login.php';</script>
+    <script src="../assets/js/api.js"></script>
+    <script>
+        // Report data now comes from the database instead of a mock object.
+        let currentActiveReport = 'inventory';
+        let currentRows = [];
+
+        // Initialize Page Engine
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check URL parameters for active report type (e.g. report.php?type=restock)
+            const urlParams = new URLSearchParams(window.location.search);
+            const reportType = urlParams.get('type') || 'inventory';
+
+            switchReport(reportType);
+            setupDropdowns();
+            setupSidebarToggle();
+            refreshBadge();
+        });
+
+        // 1. Dropdown and Navigation Logic
+        function setupDropdowns() {
+            const profileBtn = document.getElementById('profileBtn');
+            const profileDropdown = document.getElementById('profileDropdown');
+            const notifBtn = document.getElementById('notifBtn');
+            const notifDropdown = document.getElementById('notifDropdown');
+
+            if (profileBtn) {
+                profileBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (notifDropdown) notifDropdown.classList.remove('show');
+                    profileDropdown.classList.toggle('show');
+                });
+            }
+
+            if (notifBtn) {
+                notifBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (profileDropdown) profileDropdown.classList.remove('show');
+                    notifDropdown.classList.toggle('show');
+                });
+            }
+
+            document.addEventListener('click', () => {
+                if (profileDropdown) profileDropdown.classList.remove('show');
+                if (notifDropdown) notifDropdown.classList.remove('show');
+            });
+        }
