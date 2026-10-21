@@ -178,3 +178,74 @@ body{
         <h2 id="statTotal">0</h2>
         <p>Total Notifications</p>
     </div>
+
+    <div class="card">
+        <h2 id="statOrders">0</h2>
+        <p>Unread Notifications</p>
+    </div>
+
+    <div class="card">
+        <h2 id="statLow">0</h2>
+        <p>Low Stock Alerts</p>
+    </div>
+
+    <div class="card">
+        <h2 id="statUnread">0</h2>
+        <p>Order Updates</p>
+    </div>
+
+</div>
+
+<div class="notification-panel">
+</div>
+
+</div>
+
+<script>const LOGIN_PAGE = 'admin-login.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+function iconFor(type){
+    if(type === 'low') return { cls:'orange', icon:'fa-triangle-exclamation' };
+    if(type === 'order') return { cls:'blue', icon:'fa-shopping-cart' };
+    if(type === 'success') return { cls:'green', icon:'fa-circle-check' };
+    return { cls:'blue', icon:'fa-file-lines' };
+}
+
+async function renderNotifications(){
+    const panel = document.querySelector('.notification-panel');
+
+    try {
+        const items = await apiGet('notifications');
+
+        panel.innerHTML = items.length ? items.map(n => {
+            const look = iconFor(n.type);
+            return `
+            <div class="notification-item">
+                <div class="icon ${look.cls}">
+                    <i class="fas ${look.icon}"></i>
+                </div>
+                <div class="content">
+                    <h3>${escapeHtml(n.title)}</h3>
+                    <p>${escapeHtml(n.message)}</p>
+                </div>
+                <div class="time">${escapeHtml(n.time_label)}</div>
+            </div>`;
+        }).join('') : '<p style="padding:30px;text-align:center;color:#9ca3af;">No notifications</p>';
+
+        const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+        set('statTotal', items.length);
+        set('statOrders', items.filter(n => n.type === 'order').length);
+        set('statLow', items.filter(n => n.type === 'low').length);
+        set('statUnread', items.filter(n => !n.is_read).length);
+
+    } catch(err){
+        panel.innerHTML = `<p style="padding:30px;text-align:center;color:#9ca3af;">${escapeHtml(err.message)}</p>`;
+    }
+}
+
+renderNotifications();
+
+</script>
+</body>
+</html>
