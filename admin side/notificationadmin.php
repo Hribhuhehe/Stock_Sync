@@ -88,3 +88,93 @@ body{
     display:flex;
     align-items:center;
     gap:20px;
+    padding:18px 0;
+    border-bottom:1px solid #eee;
+}
+
+.notification-item:last-child{
+    border:none;
+}
+
+.icon{
+    width:55px;
+    height:55px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:22px;
+}
+
+/* Colors */
+
+.blue{background:#3b82f6;}
+.green{background:#22c55e;}
+.red{background:#ef4444;}
+.orange{background:#f59e0b;}
+.purple{background:#8b5cf6;}
+.cyan{background:#06b6d4;}
+.indigo{background:#6366f1;}
+
+.content{
+    flex:1;
+}
+
+.content h3{
+    font-size:18px;
+    margin-bottom:5px;
+}
+
+.content p{
+    color:#6b7280;
+}
+
+.time{
+    color:#9ca3af;
+    font-size:14px;
+}
+
+.btn-area{
+    margin-top:25px;
+    display:flex;
+    gap:10px;
+}
+
+.btn{
+    padding:12px 18px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.primary{
+    background:#e6a11b;
+    color:white;
+}
+
+.secondary{
+    background:#111827;
+    color:white;
+}
+
+</style>
+</head>
+<body>
+<?php $activePage = 'notificationadmin'; include '../includes/admin-sidebar.php'; ?>
+
+
+<div class="container">
+
+<div class="header">
+    <h1>🔔 Admin Notifications</h1>
+    <p>Monitor orders, inventory, suppliers, users, and system activities.</p>
+</div>
+
+<div class="stats">
+
+    <div class="card">
+        <h2 id="statTotal">0</h2>
+        <p>Total Notifications</p>
+    </div>
