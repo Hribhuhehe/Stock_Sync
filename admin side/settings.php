@@ -88,3 +88,93 @@ body{
 .container{
     max-width:1200px;
     margin:auto;
+}
+
+.header{
+    margin-bottom:25px;
+}
+
+.header h2{
+    color:#1f2937;
+}
+
+/* Cards */
+
+.settings-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+.card h3{
+    color:#111827;
+    margin-bottom:20px;
+}
+
+.form-group{
+    margin-bottom:15px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:6px;
+    font-weight:600;
+    color:#374151;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+    width:100%;
+    padding:12px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    outline:none;
+    font-family:inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+    border-color:#e6a11b;
+    box-shadow:0 0 0 3px rgba(230,161,27,0.15);
+}
+
+.form-group textarea{
+    resize:none;
+    height:100px;
+}
+
+.form-hint{
+    font-size:12px;
+    color:#9ca3af;
+    margin-top:4px;
+}
+
+.btn{
+    background:#e6a11b;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    margin-top:10px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+}
+
+.btn:hover{
+    background:#d18f0f;
+}
+
+.btn:disabled{
+    background:#f0c674;
