@@ -178,3 +178,93 @@ body{
 
 .btn:disabled{
     background:#f0c674;
+    cursor:default;
+}
+
+/* Toggle Switch */
+
+.switch{
+    position:relative;
+    display:inline-block;
+    width:55px;
+    height:28px;
+}
+
+.switch input{
+    opacity:0;
+    width:0;
+    height:0;
+}
+
+.slider{
+    position:absolute;
+    cursor:pointer;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    background:#ccc;
+    border-radius:30px;
+    transition:.4s;
+}
+
+.slider:before{
+    position:absolute;
+    content:"";
+    height:22px;
+    width:22px;
+    left:3px;
+    bottom:3px;
+    background:white;
+    border-radius:50%;
+    transition:.4s;
+}
+
+input:checked + .slider{
+    background:#e6a11b;
+}
+
+input:checked + .slider:before{
+    transform:translateX(27px);
+}
+
+.setting-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+/* Toast */
+
+.toast{
+    position:fixed;
+    bottom:26px;
+    right:26px;
+    background:#1f2937;
+    color:#fff;
+    padding:14px 20px;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    transform:translateY(20px);
+    opacity:0;
+    pointer-events:none;
+    transition:.25s ease;
+    z-index:2000;
+}
+
+.toast.show{
+    transform:translateY(0);
+    opacity:1;
+}
+
+.toast i{
+    color:#4ade80;
+}
+
+/* Responsive */
