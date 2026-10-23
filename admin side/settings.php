@@ -268,3 +268,93 @@ input:checked + .slider:before{
 }
 
 /* Responsive */
+
+@media(max-width:768px){
+    .sidebar{
+        display:none;
+    }
+
+    .main{
+        margin-left:0;
+        padding:15px;
+    }
+}
+</style>
+</head>
+<body>
+<?php $activePage = 'settings'; include '../includes/admin-sidebar.php'; ?>
+
+<!-- Main Content -->
+
+<div class="main">
+
+<div class="container">
+
+    <div class="header">
+        <h2>Settings</h2>
+    </div>
+
+    <div class="settings-grid">
+
+        <!-- Company Settings -->
+
+        <div class="card">
+            <h3><i class="fas fa-building"></i> Company Settings</h3>
+
+            <form id="companyForm" onsubmit="return saveCompany(event)">
+
+                <div class="form-group">
+                    <label for="companyName">Company Name</label>
+                    <input type="text" id="companyName" value="StockSync Pvt. Ltd." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyEmail">Email Address</label>
+                    <input type="email" id="companyEmail" value="info@stocksync.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyPhone">Phone Number</label>
+                    <input type="text" id="companyPhone" value="+977-9800000000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyAddress">Address</label>
+                    <textarea id="companyAddress">Kathmandu, Nepal</textarea>
+                </div>
+
+                <button type="submit" class="btn" id="companyBtn"><i class="fas fa-save"></i> Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Account Settings -->
+
+        <div class="card">
+            <h3><i class="fas fa-user-cog"></i> Account Settings</h3>
+
+            <form id="accountForm" onsubmit="return saveAccount(event)">
+
+                <div class="form-group">
+                    <label for="accountUsername">Username</label>
+                    <input type="text" id="accountUsername" value="admin" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountEmail">Email</label>
+                    <input type="email" id="accountEmail" value="admin@stocksync.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountPassword">New Password</label>
+                    <input type="password" id="accountPassword" placeholder="Enter new password">
+                    <div class="form-hint">Leave blank to keep your current password.</div>
+                </div>
+
+                <button type="submit" class="btn" id="accountBtn"><i class="fas fa-save"></i> Update Account</button>
+            </form>
+        </div>
+
+        <!-- Notification Settings -->
+
+        <div class="card">
+            <h3><i class="fas fa-bell"></i> Notifications</h3>
