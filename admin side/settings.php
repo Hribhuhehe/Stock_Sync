@@ -358,3 +358,93 @@ input:checked + .slider:before{
 
         <div class="card">
             <h3><i class="fas fa-bell"></i> Notifications</h3>
+
+            <form id="notifForm" onsubmit="return saveNotifications(event)">
+
+                <div class="setting-row">
+                    <span>Email Notifications</span>
+                    <label class="switch">
+                        <input type="checkbox" id="notifEmail" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span>Low Stock Alerts</span>
+                    <label class="switch">
+                        <input type="checkbox" id="notifLowStock" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span>Order Notifications</span>
+                    <label class="switch">
+                        <input type="checkbox" id="notifOrders" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span>Supplier Updates</span>
+                    <label class="switch">
+                        <input type="checkbox" id="notifSuppliers">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn" id="notifBtn"><i class="fas fa-save"></i> Save Preferences</button>
+            </form>
+        </div>
+
+        <!-- System Settings -->
+
+        <div class="card">
+            <h3><i class="fas fa-cogs"></i> System Settings</h3>
+
+            <form id="systemForm" onsubmit="return saveSystem(event)">
+
+                <div class="form-group">
+                    <label for="systemCurrency">Currency</label>
+                    <select id="systemCurrency">
+                        <option>Nepalese Rupee (NPR)</option>
+                        <option>US Dollar (USD)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="systemLanguage">Language</label>
+                    <select id="systemLanguage">
+                        <option>English</option>
+                        <option>Nepali</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="systemTimezone">Timezone</label>
+                    <select id="systemTimezone">
+                        <option>Asia/Kathmandu</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn" id="systemBtn"><i class="fas fa-save"></i> Save System Settings</button>
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+    <i class="fas fa-circle-check"></i>
+    <span id="toastMsg">Saved</span>
+</div>
+
+<script>const LOGIN_PAGE = 'admin-login.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+// Settings are stored in the database, not in the browser.
