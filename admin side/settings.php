@@ -448,3 +448,93 @@ input:checked + .slider:before{
 <script>
 
 // Settings are stored in the database, not in the browser.
+
+let toastTimer = null;
+
+function showToast(message){
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = message;
+    toast.classList.add('show');
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+    }, 2200);
+}
+
+function brieflyConfirm(button, label){
+    const original = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-check"></i> ' + label;
+
+    setTimeout(() => {
+        button.innerHTML = original;
+        button.disabled = false;
+    }, 1400);
+}
+
+/* Fill every form from the database when the page opens */
+async function loadSettings(){
+    try {
+        const settings = await apiGet('settings', { action:'get' });
+
+        document.getElementById('companyName').value = settings.company.name;
+        document.getElementById('companyEmail').value = settings.company.email;
+        document.getElementById('companyPhone').value = settings.company.phone;
+        document.getElementById('companyAddress').value = settings.company.address;
+
+        document.getElementById('accountUsername').value = settings.profile.name;
+        document.getElementById('accountEmail').value = settings.profile.email;
+
+        document.getElementById('notifEmail').checked = settings.notifications.email;
+        document.getElementById('notifLowStock').checked = settings.notifications.lowStock;
+        document.getElementById('notifOrders').checked = settings.notifications.orders;
+        document.getElementById('notifSuppliers').checked = settings.notifications.suppliers;
+
+        document.getElementById('systemCurrency').value = settings.system.currency;
+        document.getElementById('systemLanguage').value = settings.system.language;
+        document.getElementById('systemTimezone').value = settings.system.timezone;
+
+    } catch(err){
+        showToast(err.message);
+    }
+}
+
+async function saveCompany(e){
+    e.preventDefault();
+
+    try {
+        await apiPost('settings', {
+            action: 'save_company',
+            name: document.getElementById('companyName').value.trim(),
+            email: document.getElementById('companyEmail').value.trim(),
+            phone: document.getElementById('companyPhone').value.trim(),
+            address: document.getElementById('companyAddress').value.trim()
+        });
+
+        brieflyConfirm(document.getElementById('companyBtn'), 'Saved');
+        showToast('Company settings saved');
+
+    } catch(err){
+        showToast(err.message);
+    }
+
+    return false;
+}
+
+async function saveAccount(e){
+    e.preventDefault();
+
+    const password = document.getElementById('accountPassword').value;
+
+    try {
+        await apiPost('settings', {
+            action: 'save_profile',
+            name: document.getElementById('accountUsername').value.trim(),
+            email: document.getElementById('accountEmail').value.trim()
+        });
+
+        // Only send a password change when one was actually typed.
+        if(password){
+            const current = prompt('Enter your current password to confirm the change:');
+            if(current === null) return false;
