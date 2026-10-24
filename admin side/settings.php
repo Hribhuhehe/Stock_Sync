@@ -538,3 +538,71 @@ async function saveAccount(e){
         if(password){
             const current = prompt('Enter your current password to confirm the change:');
             if(current === null) return false;
+
+            await apiPost('settings', {
+                action: 'change_password',
+                current_password: current,
+                new_password: password
+            });
+        }
+
+        document.getElementById('accountPassword').value = '';
+
+        brieflyConfirm(document.getElementById('accountBtn'), 'Updated');
+        showToast(password ? 'Account updated and password changed' : 'Account updated');
+
+    } catch(err){
+        showToast(err.message);
+    }
+
+    return false;
+}
+
+async function saveNotifications(e){
+    e.preventDefault();
+
+    try {
+        await apiPost('settings', {
+            action: 'save_notifications',
+            email: document.getElementById('notifEmail').checked,
+            lowStock: document.getElementById('notifLowStock').checked,
+            orders: document.getElementById('notifOrders').checked,
+            suppliers: document.getElementById('notifSuppliers').checked
+        });
+
+        brieflyConfirm(document.getElementById('notifBtn'), 'Saved');
+        showToast('Notification preferences saved');
+
+    } catch(err){
+        showToast(err.message);
+    }
+
+    return false;
+}
+
+async function saveSystem(e){
+    e.preventDefault();
+
+    try {
+        await apiPost('settings', {
+            action: 'save_system',
+            currency: document.getElementById('systemCurrency').value,
+            language: document.getElementById('systemLanguage').value,
+            timezone: document.getElementById('systemTimezone').value
+        });
+
+        brieflyConfirm(document.getElementById('systemBtn'), 'Saved');
+        showToast('System settings saved');
+
+    } catch(err){
+        showToast(err.message);
+    }
+
+    return false;
+}
+
+loadSettings();
+
+</script>
+</body>
+</html>
