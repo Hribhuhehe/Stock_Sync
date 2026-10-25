@@ -88,3 +88,93 @@ $currentUser = current_user();
         }
 
         .nav-links li.active a {
+            background-color: #fef3d6;
+            color: #d97706;
+            font-weight: 600;
+        }
+
+        .nav-links li a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Area */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .menu-btn {
+            background: #ffffff;
+            border: 1px solid #eae7e1;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #2d3142;
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+
+        .notification-wrapper, .user-wrapper {
+            position: relative;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid #eae7e1;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d3142;
+            cursor: pointer;
+        }
+
+        .badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background-color: #f5a623;
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-weight: bold;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #ffffff;
+            padding: 6px 14px 6px 6px;
+            border-radius: 30px;
+            border: 1px solid #eae7e1;
+            font-weight: 600;
+            font-size: 0.9rem;
