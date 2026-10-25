@@ -178,3 +178,93 @@ $currentUser = current_user();
             border: 1px solid #eae7e1;
             font-weight: 600;
             font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background-color: #f5a623;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        /* DROPDOWNS */
+        .dropdown-menu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #eae7e1;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 220px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-menu a, .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            color: #2d3142;
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dropdown-menu a:hover, .dropdown-item:hover {
+            background-color: #fef8ec;
+            color: #f5a623;
+        }
+
+        .notification-dropdown {
+            width: 280px;
+            padding: 10px 0;
+        }
+
+        .notification-item {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f7f5f0;
+            font-size: 0.85rem;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item strong {
+            display: block;
+            color: #2d3142;
+        }
+
+        .notification-item span {
+            color: #8c8d99;
+            font-size: 0.75rem;
+        }
+
+        .content-area {
+            padding: 0 32px 32px 32px;
+        }
+
+        /* Banner Card */
+        .banner-card {
+            background-color: #fef3d6;
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
