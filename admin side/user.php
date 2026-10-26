@@ -268,3 +268,93 @@ $currentUser = current_user();
             align-items: center;
             margin-bottom: 24px;
         }
+
+        .banner-text h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2d3142;
+            margin-bottom: 6px;
+        }
+
+        .banner-text p {
+            color: #7c7d8d;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-amber {
+            background-color: #f5a623;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-amber:hover {
+            background-color: #e09216;
+        }
+
+        /* White Content Cards */
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid #eae7e1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-header h3 {
+            font-size: 1.2rem;
+            color: #2d3142;
+            font-weight: 700;
+        }
+
+        /* Table Styling */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th {
+            padding: 14px 16px;
+            color: #8c8d99;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #eae7e1;
+        }
+
+        .data-table td {
+            padding: 16px;
+            color: #2d3142;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #f7f5f0;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #fef8ec;
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .user-avatar-small {
