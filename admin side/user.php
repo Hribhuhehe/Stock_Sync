@@ -538,3 +538,93 @@ $currentUser = current_user();
                         </div>
                         <div class="dropdown-menu" id="userDropdown">
                             <a href="#"><i class="fas fa-user-cog"></i> Profile Settings</a>
+                            <a href="admin-logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Welcome Banner -->
+                <div class="banner-card">
+                    <div class="banner-text">
+                        <h2>User Management 👋</h2>
+                        <p>Control user roles, permissions, and system access levels.</p>
+                        <button class="btn-amber" id="openAddUserModal">
+                            <i class="fas fa-plus"></i> Add New User
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Users Table Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Active Users</h3>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+</tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ADD USER MODAL -->
+    <div class="modal-overlay" id="addUserModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <button class="close-modal" id="closeAddUserModal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="userName" placeholder="e.g. Alex Johnson" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="userEmail" placeholder="e.g. alex@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="userRole">
+                        <option value="staff">Floor Staff</option>
+                        <option value="manager">Store Manager</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="userPassword" placeholder="At least 8 characters">
+                    <small style="color:#6b7280; font-size:12px;">Leave blank when editing to keep the current password.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancelAddUserModal">Cancel</button>
+                    <button type="submit" class="btn-amber">Add User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" style="position:fixed;bottom:25px;right:25px;background:#111827;color:#fff;padding:14px 20px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:2000;"><span id="toastMsg"></span></div>
+
+    <script>const LOGIN_PAGE = 'admin-login.php';</script>
+    <script src="../assets/js/api.js"></script>
+    <script>
+        // Helper function
+        function id(elementId) {
+            return document.getElementById(elementId);
+        }
