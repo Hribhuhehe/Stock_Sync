@@ -448,3 +448,93 @@ $currentUser = current_user();
         .close-modal {
             background: none;
             border: none;
+            font-size: 1.2rem;
+            color: #8c8d99;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2d3142;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #eae7e1;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #f5a623;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .btn-secondary {
+            background: #f7f5f0;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            color: #2d3142;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<?php $activePage = 'user'; include '../includes/admin-sidebar.php'; ?>
+
+    <div class="dashboard-container">
+        <!-- Navigation Sidebar -->
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-bar">
+                <button class="menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="top-right">
+                    <!-- Notification Menu -->
+                    <div class="notification-wrapper">
+                        <div class="notification-btn" id="notificationBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge" id="notificationBadge">3</span>
+                        </div>
+                        <div class="dropdown-menu notification-dropdown" id="notificationDropdown">
+                            <div class="notification-item">
+                                <strong>Low Stock Alert</strong>
+                                <span>Wireless Mouse is below 10 items.</span>
+                            </div>
+                            <div class="notification-item">
+                                <strong>New Order Placed</strong>
+                                <span>Order #562 received.</span>
+                            </div>
+                            <div class="notification-item">
+                                <strong>User Added</strong>
+                                <span>Jane Smith joined as Manager.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="user-wrapper">
+                        <div class="user-profile" id="userProfileBtn">
+                            <div class="avatar"><i class="fas fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fas fa-chevron-down" style="font-size: 0.75rem; color: #8c8d99;"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="#"><i class="fas fa-user-cog"></i> Profile Settings</a>
