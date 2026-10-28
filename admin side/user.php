@@ -718,3 +718,83 @@ $currentUser = current_user();
                     </tr>`;
                 }).join('') : `<tr><td colspan="5" style="text-align:center;padding:30px;color:#9ca3af;">No users found</td></tr>`;
 
+            } catch(err){
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:#9ca3af;">${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        // Submit form - creates or updates in the database
+        addUserForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const payload = {
+                action: editingId ? 'update' : 'create',
+                name: id('userName').value.trim(),
+                email: id('userEmail').value.trim(),
+                role: id('userRole').value,
+                password: id('userPassword').value
+            };
+
+            if (editingId) payload.id = editingId;
+
+            try {
+                await apiPost('users', payload);
+                showMessage(editingId ? 'User updated successfully.' : 'User added successfully.');
+                toggleModal(false);
+                renderUsers();
+            } catch(err){
+                showMessage(err.message, true);
+            }
+        });
+
+        // 5. ACTION FUNCTIONS
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user?')) return;
+
+            try {
+                await apiPost('users', { action:'delete', id: userId });
+                showMessage('User deleted successfully.');
+                renderUsers();
+            } catch(err){
+                showMessage(err.message, true);
+            }
+        }
+
+        async function editUser(userId) {
+            try {
+                const users = await apiGet('users');
+                const user = users.find(u => String(u.id) === String(userId));
+                if (!user) return;
+
+                editingId = userId;
+                addUserModal.querySelector('.modal-header h3').textContent = 'Edit User';
+                id('userName').value = user.name;
+                id('userEmail').value = user.email;
+                id('userRole').value = user.role;
+                id('userPassword').value = '';
+
+                toggleModal(true);
+
+            } catch(err){
+                showMessage(err.message, true);
+            }
+        }
+
+        // 6. LIVE NOTIFICATION BADGE
+        async function refreshBadge(){
+            try {
+                const result = await apiGet('notifications', { action:'unread_count' });
+                if (notificationBadge) {
+                    notificationBadge.textContent = result.count;
+                    notificationBadge.style.display = result.count > 0 ? '' : 'none';
+                }
+            } catch(err){
+                // badge is not critical - ignore
+            }
+        }
+
+        renderUsers();
+        refreshBadge();
+    </script>
+</body>
+</html>
