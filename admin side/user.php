@@ -628,3 +628,93 @@ $currentUser = current_user();
         function id(elementId) {
             return document.getElementById(elementId);
         }
+
+        let editingId = null;   // null = adding a new user, otherwise = id being edited
+
+        // 1. NOTIFICATION DROPDOWN TOGGLE
+        const notificationBtn = id('notificationBtn');
+        const notificationDropdown = id('notificationDropdown');
+        const notificationBadge = id('notificationBadge');
+
+        notificationBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userDropdown.classList.remove('show'); // close user dropdown if open
+            notificationDropdown.classList.toggle('show');
+
+            // Clear badge on click
+            if (notificationBadge) {
+                notificationBadge.style.display = 'none';
+            }
+        });
+
+        // 2. ADMIN PROFILE DROPDOWN TOGGLE
+        const userProfileBtn = id('userProfileBtn');
+        const userDropdown = id('userDropdown');
+
+        userProfileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notificationDropdown.classList.remove('show'); // close notification dropdown if open
+            userDropdown.classList.toggle('show');
+        });
+
+        // Close dropdowns when clicking outside
+        window.addEventListener('click', () => {
+            notificationDropdown.classList.remove('show');
+            userDropdown.classList.remove('show');
+        });
+
+        // 3. ADD USER MODAL TOGGLE & SUBMIT
+        const addUserModal = id('addUserModal');
+        const openAddUserModal = id('openAddUserModal');
+        const closeAddUserModal = id('closeAddUserModal');
+        const cancelAddUserModal = id('cancelAddUserModal');
+        const addUserForm = id('addUserForm');
+
+        function toggleModal(show) {
+            if (show) {
+                addUserModal.classList.add('show');
+            } else {
+                addUserModal.classList.remove('show');
+                addUserForm.reset();
+                editingId = null;
+                addUserModal.querySelector('.modal-header h3').textContent = 'Add New User';
+            }
+        }
+
+        openAddUserModal.addEventListener('click', () => {
+            editingId = null;
+            addUserModal.querySelector('.modal-header h3').textContent = 'Add New User';
+            toggleModal(true);
+        });
+        closeAddUserModal.addEventListener('click', () => toggleModal(false));
+        cancelAddUserModal.addEventListener('click', () => toggleModal(false));
+
+        // 4. LOAD USERS FROM THE DATABASE
+        async function renderUsers() {
+            const tbody = document.querySelector('#usersTable tbody');
+
+            try {
+                const users = await apiGet('users');
+
+                tbody.innerHTML = users.length ? users.map(u => {
+                    const initials = (u.name || 'U').split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'U';
+                    const roleLabel = u.role === 'admin' ? 'Administrator' : 'User';
+
+                    return `
+                    <tr data-id="${u.id}">
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar-small">${escapeHtml(initials)}</div>
+                                <span>${escapeHtml(u.name)}</span>
+                            </div>
+                        </td>
+                        <td>${escapeHtml(u.email)}</td>
+                        <td>${roleLabel}</td>
+                        <td><span class="status-badge">${escapeHtml(u.status || 'Active')}</span></td>
+                        <td style="text-align: right;">
+                            <button class="action-btn" onclick="editUser(${u.id})"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('') : `<tr><td colspan="5" style="text-align:center;padding:30px;color:#9ca3af;">No users found</td></tr>`;
+
