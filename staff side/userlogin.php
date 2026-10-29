@@ -88,3 +88,60 @@ body::after{ content:''; position:absolute; width:350px; height:350px; backgroun
 <div class="login-card">
     <div class="profile-image">
         <img id="previewImage" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile">
+    </div>
+
+    <div class="logo">
+        <h1>StockSync</h1>
+        <p>Staff Portal</p>
+    </div>
+
+    <?php if ($error !== ''): ?>
+    <div class="error-box">
+        <i class="fas fa-circle-exclamation"></i>
+        <span><?php echo e($error); ?></span>
+    </div>
+    <?php endif; ?>
+    <?php if ($success !== ''): ?><div class="success-box"><?php echo e($success); ?></div><?php endif; ?>
+
+    <form action="userlogin.php" method="POST">
+        <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-box">
+                <i class="fas fa-envelope"></i>
+                <input type="email" name="email" value="<?php echo e($_POST['email'] ?? ''); ?>" placeholder="Enter your email" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-box">
+                <i class="fas fa-lock"></i>
+                <input type="password" name="password" placeholder="Enter your password" required>
+            </div>
+        </div>
+
+        <div class="options">
+            <label>
+                <input type="checkbox" name="remember"> Remember Me
+            </label>
+            <a href="forgot-password.php">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="login-btn">Login</button>
+    </form>
+
+    <div class="register">
+        Don't have an account? <a href="register.php">Register</a>
+    </div>
+
+    <div class="register">
+        <a href="../index.php">&larr; Back to Home</a>
+    </div>
+
+    <div class="footer">
+        © 2026 StockSync. All Rights Reserved.
+    </div>
+</div>
+
+</body>
+</html>
