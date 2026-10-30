@@ -178,3 +178,71 @@ body::after{ content:''; position:absolute; width:350px; height:350px; backgroun
             <div class="input-box">
                 <i class="fas fa-envelope"></i>
                 <input type="email" name="email" value="<?php echo e($_POST['email'] ?? ''); ?>" placeholder="Enter your email" required>
+            </div>
+            <div class="hint">Use a Gmail, Outlook, Yahoo, iCloud or other well-known email provider.</div>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-box">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" name="password" placeholder="Create a password" required>
+            </div>
+            <div class="hint">Use at least 8 characters, with a number and a symbol.</div>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <div class="input-box">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" required>
+            </div>
+        </div>
+
+        <div class="options">
+            <input type="checkbox" id="terms" required>
+            <label for="terms" style="margin:0; font-weight:normal;">
+                I agree to the <a href="#">Terms &amp; Conditions</a>
+            </label>
+        </div>
+
+        <button type="submit" class="login-btn">Create Account</button>
+    </form>
+
+    <div class="register">
+        Already have an account? <a href="userlogin.php">Login</a>
+    </div>
+
+    <div class="register">
+        <a href="../index.php">&larr; Back to Home</a>
+    </div>
+
+    <div class="footer">
+        © 2026 StockSync. All Rights Reserved.
+    </div>
+</div>
+
+<script>
+const profilePic = document.getElementById("profilePic");
+profilePic.addEventListener("change", function(){
+    const file = this.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+            document.getElementById("previewImage").src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+document.querySelector("form").addEventListener("submit", function(e){
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    if(password !== confirmPassword){
+        e.preventDefault();
+        alert("Passwords do not match. Please try again.");
+    }
+});
+</script>
+</body>
+</html>
