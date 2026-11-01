@@ -88,3 +88,93 @@ $currentUser = current_user();
     border-radius:8px;
     text-decoration:none;
     color:var(--text-secondary);
+    font-size:14px;
+    font-weight:500;
+    transition:background .15s, color .15s;
+  }
+  .nav a i{ font-size:18px; width:18px; text-align:center; }
+  .nav a:hover{ background:var(--gold-light); color:var(--gold-dark); }
+  .nav a.active{ background:var(--gold); color:#fff; }
+  .nav-divider{ height:1px; background:var(--border); margin:16px 8px; }
+  .logout{
+    margin-top:auto;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 12px;
+    border-radius:8px;
+    color:var(--text-secondary);
+    font-size:14px;
+    font-weight:500;
+    text-decoration:none;
+  }
+  .logout:hover{ background:var(--gold-light); color:var(--gold-dark); }
+
+  /* ---------- Main ---------- */
+  .main{
+    flex:1;
+    padding:24px 32px 40px;
+    max-width:1240px;
+  }
+
+  /* Header */
+  .header{
+    display:flex;
+    align-items:center;
+    gap:24px;
+    margin-bottom:28px;
+  }
+  .search{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 16px;
+    color:var(--text-muted);
+    font-size:14px;
+  }
+  .search i{ font-size:16px; }
+  .header-actions{
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .bell{
+    position:relative;
+    width:40px; height:40px;
+    border-radius:50%;
+    background:var(--card);
+    border:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--text-secondary);
+    font-size:18px;
+  }
+  .bell .badge{
+    position:absolute;
+    top:-4px; right:-4px;
+    background:var(--gold);
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    border-radius:50%;
+    width:17px; height:17px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .user-chip{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+  }
+  .avatar-link{
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
