@@ -1,0 +1,90 @@
+<?php
+require_once '../includes/auth.php';
+require_once '../includes/helpers.php';
+
+// Any signed-in user may open this page.
+require_login('userlogin.php');
+
+$currentUser = current_user();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="api-base" content="../api/">
+<title>IMS - Inventory Management System</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  :root{
+    --gold:#F5A623;
+    --gold-dark:#E0940F;
+    --gold-light:#FDF1DA;
+    --bg:#F7F8FA;
+    --card:#FFFFFF;
+    --border:#EAECEF;
+    --text-primary:#1A1D23;
+    --text-secondary:#6B7280;
+    --text-muted:#9CA3AF;
+    --green:#16A34A;
+    --sidebar-w:250px;
+    --radius:12px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text-primary);
+    min-height:100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:var(--sidebar-w);
+    background:var(--card);
+    border-right:1px solid var(--border);
+    padding:24px 16px;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 8px 24px;
+  }
+  .logo-icon{
+    width:36px; height:36px;
+    background:var(--gold);
+    border-radius:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:18px;
+  }
+  .logo-text h1{
+    font-size:16px;
+    font-weight:700;
+    line-height:1.1;
+  }
+  .logo-text p{
+    font-size:11px;
+    color:var(--text-muted);
+  }
+  .nav{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .nav a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 12px;
+    border-radius:8px;
+    text-decoration:none;
+    color:var(--text-secondary);
