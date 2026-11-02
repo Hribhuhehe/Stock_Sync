@@ -268,3 +268,93 @@ $currentUser = current_user();
     border-radius:10px;
     background:var(--gold-light);
     color:var(--gold-dark);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    flex-shrink:0;
+  }
+  .stat-icon.alert{ background:#FDECEC; color:#DC2626; }
+  .stat-label{ font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+  .stat-value{ font-size:20px; font-weight:700; }
+  .stat-value small{ font-size:12px; font-weight:500; color:var(--green); margin-left:4px; }
+
+  /* Bottom grid */
+  .bottom{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:16px;
+  }
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px 22px;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .panel-head h3{ font-size:15px; font-weight:700; }
+  .panel-head a{
+    font-size:13px;
+    color:var(--gold-dark);
+    text-decoration:none;
+    font-weight:600;
+  }
+  .activity-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .activity-item:last-child{ border-bottom:none; }
+  .activity-icon{
+    width:34px; height:34px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    flex-shrink:0;
+  }
+  .activity-icon.green{ background:#E9F9EE; color:var(--green); }
+  .activity-icon.blue{ background:#EAF2FE; color:#2563EB; }
+  .activity-icon.gold{ background:var(--gold-light); color:var(--gold-dark); }
+  .activity-text{ flex:1; font-size:13px; }
+  .activity-time{ font-size:12px; color:var(--text-muted); white-space:nowrap; }
+
+  .quick-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .quick-card{
+    background:var(--gold-light);
+    border-radius:10px;
+    padding:14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    text-decoration:none;
+    color:var(--text-primary);
+    font-size:13px;
+    font-weight:600;
+  }
+  .quick-card i:first-child{ color:var(--gold-dark); margin-right:8px; font-size:16px; }
+  .quick-card i:last-child{ color:var(--gold-dark); font-size:15px; }
+  .quick-card .left{ display:flex; align-items:center; }
+
+  @media (max-width: 980px){
+    .sidebar{ display:none; }
+    .stats{ grid-template-columns:repeat(2, 1fr); }
+    .bottom{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<?php $activePage = 'dashboard'; include '../includes/staff-sidebar.php'; ?>
+
