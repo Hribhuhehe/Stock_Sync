@@ -178,3 +178,93 @@ $currentUser = current_user();
     display:flex;
     align-items:center;
     justify-content:center;
+  }
+  .avatar{
+    width:38px; height:38px;
+    border-radius:50%;
+    background:var(--gold-light);
+    color:var(--gold-dark);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .avatar:hover{
+    background:var(--gold);
+    color:#fff;
+  }
+
+  /* Hero */
+  .hero{
+    background:linear-gradient(120deg, var(--gold-light) 0%, #FFF7E8 60%, #FFFDF8 100%);
+    border-radius:16px;
+    padding:36px 40px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    margin-bottom:24px;
+    overflow:hidden;
+  }
+  .hero-text .eyebrow{
+    font-size:14px;
+    color:var(--text-secondary);
+    margin-bottom:8px;
+  }
+  .hero-text h2{
+    font-size:30px;
+    font-weight:700;
+    line-height:1.25;
+    max-width:420px;
+  }
+  .hero-text h2 span{ color:var(--gold-dark); }
+  .hero-text p{
+    font-size:14px;
+    color:var(--text-secondary);
+    margin:12px 0 22px;
+    max-width:380px;
+  }
+  .btn-primary{
+    background:var(--gold);
+    color:#fff;
+    border:none;
+    padding:12px 22px;
+    border-radius:9px;
+    font-size:14px;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .btn-primary:hover{ background:var(--gold-dark); }
+  .hero-art{
+    font-size:110px;
+    color:var(--gold);
+    opacity:.9;
+    flex-shrink:0;
+  }
+
+  /* Stat cards */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:16px;
+    margin-bottom:24px;
+  }
+  .stat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .stat-icon{
+    width:44px; height:44px;
+    border-radius:10px;
+    background:var(--gold-light);
+    color:var(--gold-dark);
