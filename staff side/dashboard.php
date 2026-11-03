@@ -448,3 +448,79 @@ $currentUser = current_user();
         <div class="panel-head">
           <h3>Recent Activity</h3>
           <a href="inventory.php">View All</a>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon green"><i class="ti ti-package"></i></div>
+          <div class="activity-text">New item "Office Chair" added</div>
+          <div class="activity-time">2 hours ago</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon blue"><i class="ti ti-box"></i></div>
+          <div class="activity-text">Order 1024 placed</div>
+          <div class="activity-time">Yesterday</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon gold"><i class="ti ti-refresh"></i></div>
+          <div class="activity-text">Stock updated for "Laptop"</div>
+          <div class="activity-time">2 days ago</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Quick Actions</h3>
+        </div>
+        <div class="quick-grid">
+          <a href="products.php" class="quick-card">
+            <span class="left"><i class="ti ti-package"></i>View Products</span>
+            <i class="ti ti-chevron-right"></i>
+          </a>
+          <a href="receive.php" class="quick-card">
+            <span class="left"><i class="ti ti-truck-delivery"></i>Receive Product</span>
+            <i class="ti ti-chevron-right"></i>
+          </a>
+          <a href="lowstock.php" class="quick-card">
+            <span class="left"><i class="ti ti-alert-triangle"></i>Low Stock Alerts</span>
+            <i class="ti ti-chevron-right"></i>
+          </a>
+          <a href="inventory.php" class="quick-card">
+            <span class="left"><i class="ti ti-box"></i>Stock Levels</span>
+            <i class="ti ti-chevron-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+<script>const LOGIN_PAGE = 'userlogin.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+/* Fill the dashboard cards from the database */
+async function loadStats(){
+    try {
+        const stats = await apiGet('dashboard', { action:'my_stats' });
+
+        const set = (id, value) => { const el = document.getElementById(id); if(el) el.textContent = value; };
+        set('statProducts', stats.totalProducts);
+        set('statAwaiting', stats.awaiting);
+        set('statLowStock', stats.lowStock);
+        set('statUnits', stats.totalUnits);
+
+        const badge = document.getElementById('notifBadge');
+        if(badge){
+            badge.textContent = stats.unread;
+            badge.style.display = stats.unread > 0 ? '' : 'none';
+        }
+
+    } catch(err){
+        console.error(err.message);
+    }
+}
+
+loadStats();
+
+</script>
+</body>
+</html>
