@@ -358,3 +358,93 @@ $currentUser = current_user();
 <body>
 <?php $activePage = 'dashboard'; include '../includes/staff-sidebar.php'; ?>
 
+
+  <!-- Sidebar -->
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="search">
+        <i class="ti ti-search"></i>
+        <a href="products.php"><span>Search products, categories...</span></a>
+      </div>
+      <div class="header-actions">
+        <div class="bell">
+          <a href="notification.php" style="color:inherit; text-decoration:none;"><i class="ti ti-bell"></i></a>
+          <span class="badge" id="notifBadge">0</span>
+        </div>
+
+        <!-- USER PROFILE LOGO (Links to login.php) -->
+        <div class="user-chip">
+          <a href="logout.php" class="avatar-link" title="Go to Login">
+            <div class="avatar">
+              <i class="ti ti-user"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">Welcome back, <?php echo e($currentUser['name']); ?> 👋</div>
+        <h2>Keep the <span>shelves</span> accurate</h2>
+        <p>Check in deliveries, keep product records up to date, and act on low-stock alerts.</p>
+        <a href="receive.php" style="text-decoration:none;">
+          <button class="btn-primary">
+            <i class="ti ti-truck-delivery"></i>Receive Product
+          </button>
+        </a>
+      </div>
+      <div class="hero-art"><i class="ti ti-package"></i></div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stats">
+      <div class="stat-card">
+        <a href="products.php">
+          <div class="stat-icon"><i class="ti ti-box"></i></div>
+        </a>
+        <div>
+          <div class="stat-label">Total Products</div>
+          <div class="stat-value" id="statProducts">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+            <a href="receive.php"><i class="ti ti-stack-2"></i></a>
+        </div>
+        <div>
+          <div class="stat-label">Deliveries Waiting</div>
+          <div class="stat-value" id="statAwaiting">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon alert">
+          <a href="lowstock.php"><i class="ti ti-alert-triangle"></i></a>
+        </div>
+        <div>
+          <div class="stat-label">Low Stock Alerts</div>
+          <div class="stat-value" id="statLowStock">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <a href="inventory.php"><i class="ti ti-box"></i></a>
+        </div>
+        <div>
+          <div class="stat-label">Units In Stock</div>
+          <div class="stat-value" id="statUnits">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom -->
+    <div class="bottom">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Recent Activity</h3>
+          <a href="inventory.php">View All</a>
