@@ -88,3 +88,93 @@ while ($row = $res->fetch_assoc()) {
 
 <?php $activePage = 'products'; include '../includes/staff-sidebar.php'; ?>
 
+<div class="ui-page">
+
+    <div class="ui-page-head">
+        <div>
+            <h1>Products</h1>
+            <p>Look up any product to see its details, stock level and history.</p>
+        </div>
+        <a href="lowstock.php" class="ui-btn ui-btn-secondary">
+            <i class="fas fa-triangle-exclamation"></i> Low Stock Alerts
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+        <div class="search-field">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search products by name, code or supplier...">
+        </div>
+
+        <select id="categoryFilter">
+            <option value="">All categories</option>
+            <?php foreach ($categories as $category): ?>
+                <option value="<?php echo e($category); ?>"><?php echo e($category); ?></option>
+            <?php endforeach; ?>
+        </select>
+
+        <select id="stockFilter">
+            <option value="all">All products</option>
+            <option value="instock">In stock</option>
+            <option value="lowstock">Low stock</option>
+            <option value="outstock">Out of stock</option>
+        </select>
+    </div>
+
+    <div class="result-count" id="resultCount"></div>
+
+    <div id="productArea">
+        <p style="color:var(--text-muted);">Loading products…</p>
+    </div>
+
+</div>
+
+<div class="ui-toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'userlogin.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+const searchInput = document.getElementById('searchInput');
+const categoryFilter = document.getElementById('categoryFilter');
+const stockFilter = document.getElementById('stockFilter');
+
+/* Draw the catalogue from the database */
+async function renderProducts(){
+    const area = document.getElementById('productArea');
+    const count = document.getElementById('resultCount');
+
+    try {
+        let products = await apiGet('products', {
+            search: searchInput.value.trim(),
+            status: stockFilter.value
+        });
+
+        // Category is filtered here so one request covers every combination.
+        const category = categoryFilter.value;
+        if(category){
+            products = products.filter(p => p.category === category);
+        }
+
+        count.textContent = products.length
+            ? `${products.length} product${products.length === 1 ? '' : 's'} found`
+            : '';
+
+        if(!products.length){
+            area.innerHTML = `
+                <div class="ui-card">
+                    <div class="ui-empty-state">
+                        <i class="fas fa-box-open"></i>
+                        <h3>No products found</h3>
+                        <p>Try a different search or clear the filters.</p>
+                        <button class="ui-btn ui-btn-secondary" onclick="resetFilters()">Clear filters</button>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        area.innerHTML = `<div class="ui-product-grid">` + products.map(p => `
+            <div class="ui-product-card">
+                <a href="productdetail.php?id=${p.id}" class="ui-product-media">
+                    ${p.image_url
