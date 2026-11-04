@@ -178,3 +178,49 @@ async function renderProducts(){
             <div class="ui-product-card">
                 <a href="productdetail.php?id=${p.id}" class="ui-product-media">
                     ${p.image_url
+                        ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
+                             onerror="this.outerHTML='<i class=\\'fas fa-box-open\\'></i>'">`
+                        : `<i class="fas fa-box-open"></i>`}
+                </a>
+
+                <div class="ui-product-body">
+                    <div class="ui-product-cat">${escapeHtml(p.category || 'Uncategorised')}</div>
+                    <h3 class="ui-product-name">${escapeHtml(p.name)}</h3>
+                    <span class="ui-status ${p.status_class}" style="align-self:flex-start;">${p.status_label}</span>
+                    <div class="ui-product-price">${formatMoney(p.price)}</div>
+                    <div class="stock-note">${p.stock} in stock</div>
+                </div>
+
+                <div class="ui-product-actions">
+                    <a href="productdetail.php?id=${p.id}" class="ui-btn ui-btn-secondary ui-btn-sm">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                    <a href="productdetail.php?id=${p.id}" class="ui-btn ui-btn-primary ui-btn-sm">
+                        <i class="fas fa-pen-to-square"></i> Update Record
+                    </a>
+                </div>
+            </div>
+        `).join('') + `</div>`;
+
+    } catch(err){
+        area.innerHTML = `<div class="ui-card"><p style="color:var(--red);">${escapeHtml(err.message)}</p></div>`;
+    }
+}
+
+
+function resetFilters(){
+    searchInput.value = '';
+    categoryFilter.value = '';
+    stockFilter.value = 'all';
+    renderProducts();
+}
+
+searchInput.addEventListener('input', renderProducts);
+categoryFilter.addEventListener('change', renderProducts);
+stockFilter.addEventListener('change', renderProducts);
+
+renderProducts();
+
+</script>
+</body>
+</html>
