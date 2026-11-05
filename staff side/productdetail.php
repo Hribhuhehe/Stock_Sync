@@ -88,3 +88,93 @@ $stmt->close();
 
     .stock-figure{
         display:flex; align-items:baseline; gap:10px; margin:16px 0;
+    }
+    .stock-figure .num{ font-size:34px; font-weight:800; color:var(--text-primary); }
+    .stock-figure .unit{ font-size:14px; color:var(--text-secondary); }
+
+    .detail-meta{
+        border-top:1px solid var(--border);
+        border-bottom:1px solid var(--border);
+        padding:16px 0; margin:18px 0;
+        display:grid; grid-template-columns:repeat(2, 1fr); gap:14px;
+    }
+    .detail-meta div span{ display:block; font-size:12px; color:var(--text-muted); margin-bottom:3px; }
+    .detail-meta div strong{ font-size:14px; font-weight:600; }
+
+    .breadcrumb{ font-size:13px; color:var(--text-secondary); margin-bottom:18px; }
+    .breadcrumb a{ color:var(--gold-dark); text-decoration:none; font-weight:600; }
+    .breadcrumb a:hover{ text-decoration:underline; }
+
+    .section{ margin-top:28px; }
+    .section h2{ font-size:17px; margin-bottom:14px; }
+
+    .move-row{
+        display:flex; align-items:center; gap:12px;
+        padding:11px 0; border-bottom:1px solid var(--border); font-size:14px;
+    }
+    .move-row:last-child{ border-bottom:none; }
+    .move-badge{
+        width:30px; height:30px; border-radius:8px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:13px; flex-shrink:0;
+    }
+    .move-badge.in{ background:#DCFCE7; color:#15803D; }
+    .move-badge.out{ background:#FEE2E2; color:#DC2626; }
+    .move-row .grow{ flex:1; min-width:0; }
+    .move-row .when{ font-size:12px; color:var(--text-muted); white-space:nowrap; }
+
+    @media(max-width:820px){
+        .detail-grid{ grid-template-columns:1fr; }
+        .detail-media{ height:250px; }
+    }
+</style>
+</head>
+<body>
+
+<?php $activePage = 'products'; include '../includes/staff-sidebar.php'; ?>
+
+<div class="ui-page">
+
+    <div class="breadcrumb">
+        <a href="products.php">Products</a> &rsaquo; <?php echo e($product['name']); ?>
+    </div>
+
+    <div class="detail-grid">
+
+        <!-- Product image -->
+        <div class="detail-media">
+            <?php if (!empty($product['image']) && is_file(__DIR__ . '/../' . $product['image'])): ?>
+                <img src="../<?php echo e($product['image']); ?>" alt="<?php echo e($product['name']); ?>">
+            <?php else: ?>
+                <div class="placeholder">
+                    <i class="fas fa-box-open"></i>
+                    <span>No image available</span>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- Product information -->
+        <div>
+            <div class="detail-cat"><?php echo e($product['category'] ?: 'Uncategorised'); ?></div>
+            <h1 class="detail-name"><?php echo e($product['name']); ?></h1>
+
+            <span class="ui-status <?php echo $state['cls']; ?>"><?php echo $state['label']; ?></span>
+
+            <div class="stock-figure">
+                <span class="num"><?php echo (int)$product['stock']; ?></span>
+                <span class="unit">units in stock &middot; reorder at <?php echo (int)$product['reorder_level']; ?></span>
+            </div>
+
+            <p style="font-size:14px; line-height:1.7; color:var(--text-secondary);">
+                <?php echo $product['description'] !== ''
+                    ? e($product['description'])
+                    : 'No description has been added for this product yet.'; ?>
+            </p>
+
+            <div class="detail-meta">
+                <div>
+                    <span>Product Code</span>
+                    <strong><?php echo e($product['code']); ?></strong>
+                </div>
+                <div>
+                    <span>Warehouse</span>
