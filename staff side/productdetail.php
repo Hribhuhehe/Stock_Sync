@@ -268,3 +268,38 @@ $stmt->close();
 
 <script>const LOGIN_PAGE = 'userlogin.php';</script>
 <script src="../assets/js/api.js"></script>
+<script>
+
+const PRODUCT_ID = <?php echo (int)$product['id']; ?>;
+
+function openRecordForm(){
+    document.getElementById('recordForm').style.display = '';
+    document.getElementById('fieldDescription').focus();
+}
+
+function closeRecordForm(){
+    document.getElementById('recordForm').style.display = 'none';
+}
+
+/* Save the operational fields a staff member is allowed to change */
+async function saveRecord(){
+    try {
+        await apiPost('products', {
+            action: 'update_record',
+            id: PRODUCT_ID,
+            description: document.getElementById('fieldDescription').value.trim(),
+            warehouse: document.getElementById('fieldWarehouse').value.trim(),
+            reorder_level: document.getElementById('fieldReorder').value
+        });
+
+        showMessage('Product record updated.');
+        setTimeout(() => window.location.reload(), 800);
+
+    } catch(err){
+        showMessage(err.message, true);
+    }
+}
+
+</script>
+</body>
+</html>
