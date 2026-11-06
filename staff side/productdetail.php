@@ -178,3 +178,93 @@ $stmt->close();
                 </div>
                 <div>
                     <span>Warehouse</span>
+                    <strong><?php echo e($product['warehouse'] ?: '-'); ?></strong>
+                </div>
+                <div>
+                    <span>Supplier</span>
+                    <strong><?php echo e($product['supplier'] ?: '-'); ?></strong>
+                </div>
+                <div>
+                    <span>Unit Price</span>
+                    <strong>Rs <?php echo number_format((float)$product['price']); ?></strong>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="ui-btn ui-btn-primary" onclick="openRecordForm()">
+                    <i class="fas fa-pen-to-square"></i> Update Product Record
+                </button>
+                <a href="receive.php" class="ui-btn ui-btn-secondary">
+                    <i class="fas fa-truck-ramp-box"></i> Receive Stock
+                </a>
+            </div>
+
+            <!-- Update Product Record - the Floor Staff use case -->
+            <div class="ui-card" id="recordForm" style="display:none; margin-top:20px;">
+                <h3 style="font-size:15px; margin-bottom:14px;">Update Product Record</h3>
+
+                <div class="ui-field">
+                    <label for="fieldDescription">Description</label>
+                    <textarea id="fieldDescription" rows="3"><?php echo e($product['description']); ?></textarea>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                    <div class="ui-field">
+                        <label for="fieldWarehouse">Warehouse</label>
+                        <input type="text" id="fieldWarehouse" value="<?php echo e($product['warehouse']); ?>">
+                    </div>
+                    <div class="ui-field">
+                        <label for="fieldReorder">Reorder Level</label>
+                        <input type="number" id="fieldReorder" min="0" value="<?php echo (int)$product['reorder_level']; ?>">
+                    </div>
+                </div>
+
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+                    Pricing is managed by the Store Manager and cannot be changed here.
+                </p>
+
+                <div style="display:flex; gap:10px;">
+                    <button class="ui-btn ui-btn-primary" onclick="saveRecord()">
+                        <i class="fas fa-floppy-disk"></i> Save Changes
+                    </button>
+                    <button class="ui-btn ui-btn-secondary" onclick="closeRecordForm()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Stock movement history -->
+    <div class="section">
+        <h2>Recent Stock Movement</h2>
+        <div class="ui-card">
+            <?php if (empty($movements)): ?>
+                <p style="color:var(--text-muted); font-size:14px;">No stock movement recorded for this product yet.</p>
+            <?php else: ?>
+                <?php foreach ($movements as $move): ?>
+                <div class="move-row">
+                    <div class="move-badge <?php echo e($move['type']); ?>">
+                        <i class="fas fa-arrow-<?php echo $move['type'] === 'in' ? 'down' : 'up'; ?>"></i>
+                    </div>
+                    <div class="grow">
+                        <strong><?php echo $move['type'] === 'in' ? '+' : '-'; ?><?php echo (int)$move['quantity']; ?> units</strong>
+                        <?php if ($move['note'] !== ''): ?>
+                            &mdash; <?php echo e($move['note']); ?>
+                        <?php endif; ?>
+                        <?php if ($move['user_name']): ?>
+                            <span style="color:var(--text-muted);">by <?php echo e($move['user_name']); ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="when"><?php echo e(date('M d, H:i', strtotime($move['created_at']))); ?></div>
+                </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+    </div>
+
+</div>
+
+<div class="ui-toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'userlogin.php';</script>
+<script src="../assets/js/api.js"></script>
