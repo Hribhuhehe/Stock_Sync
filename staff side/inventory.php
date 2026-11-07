@@ -88,3 +88,93 @@ body{
     border-radius:12px;
     outline:none;
 }
+
+.search i{
+    position:absolute;
+    left:15px;
+    top:15px;
+    color:#999;
+}
+
+.nav-right{
+    display:flex;
+    align-items:center;
+    gap:25px;
+}
+
+.notification{
+    position:relative;
+    font-size:20px;
+}
+
+.badge{
+    position:absolute;
+    top:-8px;
+    right:-8px;
+    width:18px;
+    height:18px;
+    background:#f4c20d;
+    color:#fff;
+    font-size:10px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.user{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.user img{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+}
+
+/* PAGE HEADER */
+
+.page-header{
+    margin-top:25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.page-header h1{
+    font-size:32px;
+}
+
+.page-header p{
+    color:#777;
+    margin-top:5px;
+}
+
+.add-btn{
+    background:#f4c20d;
+    color:#000;
+    border:none;
+    padding:14px 24px;
+    border-radius:12px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+/* STATS */
+
+.stats{
+    margin-top:25px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.card{
+    background:#fff;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+
