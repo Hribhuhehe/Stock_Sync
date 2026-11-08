@@ -268,3 +268,93 @@ td{
 .summary-item h2{
     color:#f4c20d;
 }
+
+.progress{
+    width:100%;
+    height:12px;
+    background:#eee;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress span{
+    display:block;
+    width:75%;
+    height:100%;
+    background:#f4c20d;
+}
+
+.alert{
+    padding:15px;
+    background:#fff8df;
+    border-left:5px solid #f4c20d;
+    margin-bottom:15px;
+    border-radius:10px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1000px){
+
+.stats{
+    grid-template-columns:repeat(2,1fr);
+}
+
+.bottom{
+    grid-template-columns:1fr;
+}
+
+.search{
+    display:none;
+}
+
+}
+
+@media(max-width:700px){
+
+.stats{
+    grid-template-columns:1fr;
+}
+
+.navbar{
+    flex-direction:column;
+    gap:15px;
+}
+
+.page-header{
+    flex-direction:column;
+    gap:15px;
+    text-align:center;
+}
+
+table{
+    display:block;
+    overflow-x:auto;
+}
+
+}
+
+</style>
+</head>
+<body>
+<?php $activePage = 'inventory'; include '../includes/staff-sidebar.php'; ?>
+
+
+<div class="container">
+
+    <!-- NAVBAR -->
+
+    <div class="navbar">
+
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fa-solid fa-cube"></i>
+            </div>
+
+            <div>
+                <h2>StockSync</h2>
+                <p>Inventory Management System</p>
+            </div>
+        </div>
+
+        <div class="search">
