@@ -358,3 +358,93 @@ table{
         </div>
 
         <div class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search products...">
+        </div>
+
+        <div class="nav-right">
+
+            <div class="notification">
+                <a href="notification.php"><i class="fa-regular fa-bell"></i></a>
+                <div class="badge">3</div>
+            </div>
+
+        
+
+        </div>
+
+    </div>
+
+    <!-- HEADER -->
+
+    <div class="page-header">
+
+        <div>
+            <h1>My Inventory</h1>
+            <p>Manage products, stock levels and inventory records.</p>
+        </div>
+
+        <button class="add-btn">
+            <i class="fa-solid fa-plus"></i>
+            Add Product
+        </button>
+
+    </div>
+
+    <!-- STATS -->
+
+    <div class="stats">
+
+        <div class="card">
+            <div class="card-top">
+                <span>Total Products</span>
+                <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <h2 id="statTotal">0</h2>
+            <p>All products</p>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span>In Stock</span>
+                <i class="fa-solid fa-check-circle"></i>
+            </div>
+            <h2 id="statInStock">0</h2>
+            <p>Available products</p>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span>Low Stock</span>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h2 id="statLowStock">0</h2>
+            <p>Need restocking</p>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span>Inventory Value</span>
+                <i class="fa-solid fa-warehouse"></i>
+            </div>
+            <h2 id="statValue">Rs 0</h2>
+            <p>Total value</p>
+        </div>
+
+    </div>
+
+    <!-- PRODUCT TABLE -->
+
+    <div class="table-section">
+
+        <div class="section-title">
+            <h2>Inventory Details</h2>
+        </div>
+
+        <table>
+
+            <tr>
+                <th>Image</th>
+<th>Product</th>
+                <th>Category</th>
+                <th>Stock</th>
