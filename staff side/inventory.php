@@ -538,3 +538,21 @@ async function renderInventory(){
 
 function updateCards(products){
     let inStock = 0, low = 0, value = 0;
+
+    products.forEach(p => {
+        if(p.status_class === 'instock') inStock++;
+        else low++;
+        value += Number(p.price) * Number(p.stock);
+    });
+
+    document.getElementById('statTotal').textContent = products.length;
+    document.getElementById('statInStock').textContent = inStock;
+    document.getElementById('statLowStock').textContent = low;
+    document.getElementById('statValue').textContent = formatMoney(value);
+}
+
+renderInventory();
+
+</script>
+</body>
+</html>
