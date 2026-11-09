@@ -448,3 +448,93 @@ table{
 <th>Product</th>
                 <th>Category</th>
                 <th>Stock</th>
+                <th>Price</th>
+                <th>Status</th>
+            </tr>
+            <tbody id="inventoryTableBody">
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- SUMMARY -->
+
+    <div class="bottom">
+
+        <div class="summary">
+
+            <h2>Inventory Summary</h2>
+
+            <div class="summary-item">
+                <p>Quantity In Hand</p>
+                <h2>10,458</h2>
+            </div>
+
+            <div class="summary-item">
+                <p>Quantity To Receive</p>
+                <h2>568</h2>
+            </div>
+
+            <div class="summary-item">
+                <p>Inventory Health</p>
+                <div class="progress">
+                    <span></span>
+                </div>
+                <p style="margin-top:10px;">75% Healthy</p>
+            </div>
+
+        </div>
+
+        <div class="alerts">
+
+            <h2>Low Stock Alerts</h2>
+
+            <div class="alert">
+                Monitor - Only 15 units remaining.
+            </div>
+
+            <div class="alert">
+                Printer Ink - Only 8 units remaining.
+            </div>
+
+            <div class="alert">
+                External Hard Drive - Only 5 units remaining.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>const LOGIN_PAGE = 'userlogin.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+/* Load the real inventory from the database */
+async function renderInventory(){
+    const tbody = document.getElementById('inventoryTableBody');
+
+    try {
+        const products = await apiGet('products');
+
+        tbody.innerHTML = products.length ? products.map(p => `
+            <tr>
+                <td>${productThumb(p, "ui-thumb")}</td>
+                <td>${escapeHtml(p.name)}</td>
+                <td>${escapeHtml(p.category)}</td>
+                <td>${p.stock}</td>
+                <td>${formatMoney(p.price)}</td>
+                <td><span class="${p.status_class === 'instock' ? 'available' : 'lowstock'}">${p.status_label}</span></td>
+            </tr>
+        `).join('') : `<tr><td colspan="6" style="text-align:center;padding:30px;color:#9ca3af;">No products found</td></tr>`;
+
+        updateCards(products);
+
+    } catch(err){
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:#9ca3af;">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function updateCards(products){
+    let inStock = 0, low = 0, value = 0;
