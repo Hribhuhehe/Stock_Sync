@@ -88,3 +88,93 @@ $currentUser = current_user();
 </head>
 <body>
 
+<?php $activePage = 'receive'; include '../includes/staff-sidebar.php'; ?>
+
+<div class="ui-page">
+
+    <div class="ui-page-head">
+        <div>
+            <h1>Receive Product</h1>
+            <p>Check in deliveries from suppliers. Receiving a delivery adds the units to stock.</p>
+        </div>
+        <a href="inventory.php" class="ui-btn ui-btn-secondary">
+            <i class="fas fa-box"></i> View Stock Levels
+        </a>
+    </div>
+
+    <div id="deliveryArea">
+        <p style="color:var(--text-muted);">Loading deliveries…</p>
+    </div>
+
+</div>
+
+<div class="ui-toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>const LOGIN_PAGE = 'userlogin.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+/* Show every restock order that is still waiting to arrive */
+async function renderDeliveries(){
+    const area = document.getElementById('deliveryArea');
+
+    try {
+        const orders = await apiGet('restock');
+        const waiting = orders.filter(o => o.status === 'Pending' || o.status === 'Ordered');
+
+        if(!waiting.length){
+            area.innerHTML = `
+                <div class="ui-card">
+                    <div class="ui-empty-state">
+                        <i class="fas fa-truck"></i>
+                        <h3>No deliveries waiting</h3>
+                        <p>When the Store Manager raises a restock order it will appear here, ready to check in.</p>
+                        <a href="lowstock.php" class="ui-btn ui-btn-secondary">
+                            <i class="fas fa-triangle-exclamation"></i> View Low Stock Alerts
+                        </a>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        // Load the lines of each waiting order so they can be counted in.
+        const detailed = await Promise.all(
+            waiting.map(o => apiGet('restock', { action:'get', id: o.id }))
+        );
+
+        area.innerHTML = detailed.map(o => `
+            <div class="delivery-card" data-order="${o.id}">
+                <div class="delivery-head">
+                    <div>
+                        <h3>${escapeHtml(o.code)} &mdash; ${escapeHtml(o.supplier_name)}</h3>
+                        <div class="meta">
+                            Raised by ${escapeHtml(o.created_by_name || '-')}
+                            ${o.expected_date ? ' &middot; expected ' + escapeHtml(o.expected_date) : ''}
+                            &middot; <span class="ui-status ${o.status.toLowerCase()}">${escapeHtml(o.status)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="line-head">
+                    <span>Product</span>
+                    <span style="text-align:center;">Ordered</span>
+                    <span style="text-align:center;">Receiving</span>
+                </div>
+
+                <div class="lines">
+                    ${o.items.map(i => `
+                        <div class="line" data-item="${i.id}">
+                            <div>
+                                <div class="name">${escapeHtml(i.product_name)}</div>
+                                <div class="sub">${escapeHtml(i.product_code || '-')} &middot; ${i.current_stock ?? 0} currently in stock</div>
+                            </div>
+                            <div style="text-align:center;"><strong>${i.quantity_ordered}</strong></div>
+                            <div>
+                                <input type="number" class="receive-qty" min="0"
+                                       max="${i.quantity_ordered}" value="${i.quantity_ordered}">
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="delivery-actions">
