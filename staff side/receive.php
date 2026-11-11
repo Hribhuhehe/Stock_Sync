@@ -178,3 +178,65 @@ async function renderDeliveries(){
                 </div>
 
                 <div class="delivery-actions">
+                    <button class="ui-btn ui-btn-secondary" onclick="receiveNone(${o.id})">
+                        <i class="fas fa-xmark"></i> Not Arrived
+                    </button>
+                    <button class="ui-btn ui-btn-primary" onclick="receiveDelivery(${o.id}, this)">
+                        <i class="fas fa-check"></i> Receive Into Stock
+                    </button>
+                </div>
+            </div>
+        `).join('');
+
+    } catch(err){
+        area.innerHTML = `<div class="ui-card"><p style="color:var(--red);">${escapeHtml(err.message)}</p></div>`;
+    }
+}
+
+/* Send the quantities that actually turned up */
+async function receiveDelivery(orderId, button){
+    const card = document.querySelector(`.delivery-card[data-order="${orderId}"]`);
+    const received = [];
+
+    card.querySelectorAll('.line').forEach(line => {
+        const quantity = parseInt(line.querySelector('.receive-qty').value, 10) || 0;
+        if(quantity > 0){
+            received.push({ item_id: line.dataset.item, quantity: quantity });
+        }
+    });
+
+    if(!received.length){
+        showMessage('Enter at least one quantity to receive.', true);
+        return;
+    }
+
+    if(!confirm('Receive these quantities into stock? Stock levels will go up immediately.')) return;
+
+    button.disabled = true;
+    const original = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Receiving…';
+
+    try {
+        await apiPost('restock', { action:'receive', id: orderId, received: received });
+        showMessage('Delivery received. Stock has been updated.');
+        renderDeliveries();
+
+    } catch(err){
+        showMessage(err.message, true);
+        button.disabled = false;
+        button.innerHTML = original;
+    }
+}
+
+/* Nothing arrived - just clear the quantity boxes */
+function receiveNone(orderId){
+    const card = document.querySelector(`.delivery-card[data-order="${orderId}"]`);
+    card.querySelectorAll('.receive-qty').forEach(input => input.value = 0);
+    showMessage('Quantities cleared. Enter what actually arrived, then receive.');
+}
+
+renderDeliveries();
+
+</script>
+</body>
+</html>
