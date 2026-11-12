@@ -178,3 +178,93 @@ font-size:13px;
 
 .low-stock{
 background:#fee2e2;
+color:#dc2626;
+padding:6px 12px;
+border-radius:20px;
+font-size:13px;
+}
+
+.out-stock{
+background:#e5e7eb;
+color:#555;
+padding:6px 12px;
+border-radius:20px;
+font-size:13px;
+}
+
+/* ACTION BUTTONS */
+
+.action-buttons{
+display:flex;
+gap:8px;
+}
+
+.view-btn{
+background:#3b82f6;
+color:white;
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.edit-btn{
+background:#f4c20d;
+color:black;
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.delete-btn{
+background:#ef4444;
+color:white;
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* SUMMARY */
+
+.summary{
+margin-top:25px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:20px;
+}
+
+.card{
+background:white;
+padding:25px;
+border-radius:20px;
+text-align:center;
+box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+
+.card i{
+font-size:28px;
+color:#f4c20d;
+margin-bottom:10px;
+}
+
+.card h2{
+font-size:32px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1000px){
+
+.summary{
+grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+@media(max-width:700px){
+
+.summary{
+grid-template-columns:1fr;
+}
