@@ -268,3 +268,93 @@ grid-template-columns:repeat(2,1fr);
 .summary{
 grid-template-columns:1fr;
 }
+
+.filters{
+flex-direction:column;
+align-items:stretch;
+}
+
+.header{
+flex-direction:column;
+gap:15px;
+}
+
+}
+
+</style>
+</head>
+<body>
+<?php $activePage = 'lowstock'; include '../includes/staff-sidebar.php'; ?>
+
+
+<div class="container">
+
+<!-- HEADER -->
+
+<div class="header">
+
+<div class="logo">
+
+<div class="logo-icon">
+<i class="fas fa-boxes-stacked"></i>
+</div>
+
+<div>
+<h2>StockSync</h2>
+<p>Inventory Management System</p>
+</div>
+
+</div>
+
+
+</div>
+
+<!-- TITLE -->
+
+<div class="page-title">
+<h1>Product Check</h1>
+<p>Monitor, manage and verify all inventory products.</p>
+</div>
+
+<!-- SUMMARY CARDS -->
+
+<div class="summary">
+
+<div class="card">
+<i class="fas fa-box"></i>
+<h2 id="statTotal">0</h2>
+<p>Total Products</p>
+</div>
+
+<div class="card">
+<i class="fas fa-check-circle"></i>
+<h2 id="statInStock">0</h2>
+<p>Available</p>
+</div>
+
+<div class="card">
+<i class="fas fa-triangle-exclamation"></i>
+<h2 id="statLowStock">0</h2>
+<p>Low Stock</p>
+</div>
+
+<div class="card">
+<i class="fas fa-xmark-circle"></i>
+<h2 id="statOutStock">0</h2>
+<p>Out of Stock</p>
+</div>
+
+</div>
+
+
+
+
+<!-- TABLE -->
+
+<div class="table-section">
+
+<table>
+
+<thead>
+
+<tr>
