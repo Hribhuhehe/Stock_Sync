@@ -358,3 +358,90 @@ gap:15px;
 <thead>
 
 <tr>
+<th>Product ID</th>
+<th>Image</th>
+<th>Product Name</th>
+<th>Category</th>
+<th>Supplier</th>
+<th>Stock</th>
+<th>Price</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+
+</thead>
+
+<tbody id="checkTableBody">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>const LOGIN_PAGE = 'userlogin.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+async function renderCheck(){
+    const tbody = document.getElementById('checkTableBody');
+    const searchEl = document.getElementById('searchInput');
+
+    try {
+        const products = await apiGet('products', { search: searchEl ? searchEl.value.trim() : '' });
+
+        tbody.innerHTML = products.length ? products.map(p => `
+            <tr>
+                <td>${escapeHtml(p.code)}</td>
+                <td>${productThumb(p, "ui-thumb")}</td>
+                <td>${escapeHtml(p.name)}</td>
+                <td>${escapeHtml(p.category)}</td>
+                <td>${escapeHtml(p.supplier)}</td>
+                <td>${p.stock}</td>
+                <td>${formatMoney(p.price)}</td>
+                <td><span class="status ${p.status_class}">${p.status_label}</span></td>
+                <td><button class="view-btn" onclick="viewProduct(${p.id})">View</button></td>
+            </tr>
+        `).join('') : `<tr><td colspan="9" style="text-align:center;padding:30px;color:#9ca3af;">No products found</td></tr>`;
+
+        let inStock = 0, low = 0, out = 0;
+        products.forEach(p => {
+            if(p.status_class === 'instock') inStock++;
+            else if(p.status_class === 'lowstock') low++;
+            else out++;
+        });
+
+        const set = (id, value) => { const el = document.getElementById(id); if(el) el.textContent = value; };
+        set('statTotal', products.length);
+        set('statInStock', inStock);
+        set('statLowStock', low);
+        set('statOutStock', out);
+
+    } catch(err){
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:30px;color:#9ca3af;">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+async function viewProduct(id){
+    try {
+        const p = await apiGet('products', { action:'get', id: id });
+        alert(
+            `Product: ${p.name}\n` +
+            `Stock: ${p.stock}\n` +
+            `Reorder level: ${p.reorder_level}\n` +
+            `Price: Rs ${p.price}`
+        );
+    } catch(err){
+        alert(err.message);
+    }
+}
+
+const searchEl = document.getElementById('searchInput');
+if(searchEl) searchEl.addEventListener('input', renderCheck);
+
+renderCheck();
+
+</script>
+</body>
+</html>
