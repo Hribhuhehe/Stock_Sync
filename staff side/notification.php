@@ -178,3 +178,93 @@ font-weight:600;
 transition: background 0.2s ease;
 }
 
+.read{
+background:#f4c20d;
+color:white;
+}
+
+.read.is-read-btn {
+background:#e2e8f0;
+color:#64748b;
+cursor:default;
+}
+
+.delete{
+background:#ef4444;
+color:white;
+}
+
+.delete:hover{
+background:#dc2626;
+}
+
+/* SUMMARY */
+
+.summary{
+margin-top:25px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:20px;
+}
+
+.summary-card{
+background:white;
+padding:25px;
+border-radius:18px;
+text-align:center;
+box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+
+.summary-card i{
+font-size:28px;
+color:#f4c20d;
+margin-bottom:10px;
+}
+
+.summary-card h2{
+font-size:32px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+.summary{
+grid-template-columns:repeat(2,1fr);
+}
+
+.notification-card{
+flex-direction:column;
+align-items:flex-start;
+gap:15px;
+}
+
+}
+
+@media(max-width:600px){
+
+.summary{
+grid-template-columns:1fr;
+}
+
+}
+
+</style>
+</head>
+<body>
+<?php $activePage = 'notification'; include '../includes/staff-sidebar.php'; ?>
+
+
+<div class="container">
+
+<div class="header">
+<h1>
+<i class="fa-regular fa-bell"></i>
+ Notifications
+</h1>
+
+<div class="notification-count" id="unreadBadge">
+0 New Alerts
+</div>
+</div>
+
