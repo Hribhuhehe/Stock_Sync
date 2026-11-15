@@ -358,3 +358,41 @@ async function renderNotifications(){
 
         updateSummary(items);
 
+    } catch(err){
+        list.innerHTML = `<p style="text-align:center;padding:30px;color:#9ca3af;">${escapeHtml(err.message)}</p>`;
+    }
+}
+
+function updateSummary(items){
+    const unread = items.filter(n => !n.is_read).length;
+
+    document.getElementById('unreadBadge').textContent = unread + ' New Alerts';
+    document.getElementById('totalCount').textContent = items.length;
+    document.getElementById('lowCount').textContent = items.filter(n => n.type === 'low').length;
+    document.getElementById('orderCount').textContent = items.filter(n => n.type === 'order').length;
+    document.getElementById('reportCount').textContent = items.filter(n => n.type === 'info').length;
+}
+
+async function markAsRead(id){
+    try {
+        await apiPost('notifications', { action:'mark_read', id: id });
+        renderNotifications();
+    } catch(err){
+        alert(err.message);
+    }
+}
+
+async function removeNotification(id){
+    try {
+        await apiPost('notifications', { action:'delete', id: id });
+        renderNotifications();
+    } catch(err){
+        alert(err.message);
+    }
+}
+
+renderNotifications();
+
+</script>
+</body>
+</html>
