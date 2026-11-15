@@ -268,3 +268,93 @@ grid-template-columns:1fr;
 </div>
 </div>
 
+<!-- SUMMARY -->
+
+<div class="summary">
+
+<div class="summary-card">
+<i class="fa-solid fa-bell"></i>
+<h2 id="totalCount">0</h2>
+<p>Total Notifications</p>
+</div>
+
+<div class="summary-card">
+<i class="fa-solid fa-triangle-exclamation"></i>
+<h2 id="lowCount">0</h2>
+<p>Low Stock Alerts</p>
+</div>
+
+<div class="summary-card">
+<i class="fa-solid fa-cart-shopping"></i>
+<h2 id="orderCount">0</h2>
+<p>Order Updates</p>
+</div>
+
+<div class="summary-card">
+<i class="fa-solid fa-file-lines"></i>
+<h2 id="reportCount">0</h2>
+<p>Reports Generated</p>
+</div>
+
+</div>
+
+<!-- FILTERS -->
+
+<div class="filters">
+<button class="filter-btn active">All</button>
+</div>
+
+<!-- NOTIFICATIONS -->
+
+<div class="notifications" id="notificationsList">
+</div>
+
+</div>
+
+<script>const LOGIN_PAGE = 'userlogin.php';</script>
+<script src="../assets/js/api.js"></script>
+<script>
+
+/* Notifications are stored in the database */
+
+function iconClassFor(type){
+    if(type === 'low') return 'low-stock';
+    if(type === 'order') return 'order';
+    if(type === 'success') return 'success';
+    return 'report';
+}
+
+function iconFor(type){
+    if(type === 'low') return 'fa-triangle-exclamation';
+    if(type === 'order') return 'fa-cart-shopping';
+    if(type === 'success') return 'fa-circle-check';
+    return 'fa-file-lines';
+}
+
+async function renderNotifications(){
+    const list = document.getElementById('notificationsList');
+
+    try {
+        const items = await apiGet('notifications');
+
+        list.innerHTML = items.length ? items.map(n => `
+            <div class="notification-card ${n.is_read ? 'read' : ''}" data-id="${n.id}">
+                <div class="left">
+                    <div class="icon ${iconClassFor(n.type)}">
+                        <i class="fa-solid ${iconFor(n.type)}"></i>
+                    </div>
+                    <div class="content">
+                        <h3>${escapeHtml(n.title)}</h3>
+                        <p>${escapeHtml(n.message)}</p>
+                        <div class="time">${escapeHtml(n.time_label)}</div>
+                    </div>
+                </div>
+                <div class="actions">
+                    ${n.is_read ? '' : `<button onclick="markAsRead(${n.id})">Mark as read</button>`}
+                    <button onclick="removeNotification(${n.id})">Delete</button>
+                </div>
+            </div>
+        `).join('') : `<p style="text-align:center;padding:30px;color:#9ca3af;">No notifications yet</p>`;
+
+        updateSummary(items);
+
