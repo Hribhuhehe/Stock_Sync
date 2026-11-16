@@ -178,3 +178,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php if (isset($errors['form'])): ?>
     <p class="error" role="alert"><?= e($errors['form']) ?></p>
   <?php endif; ?>
+
+  <form id="contactForm" method="post" action="contact.php">
+    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <input type="hidden" name="request_token" value="<?= e($_SESSION['contact_form_token']) ?>">
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+
+    <label for="name">Name</label>
+    <input id="name" name="name" maxlength="100" required value="<?= e($old['name']) ?>">
+    <?php if (isset($errors['name'])): ?><p class="error"><?= e($errors['name']) ?></p><?php endif; ?>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" maxlength="254" required value="<?= e($old['email']) ?>">
+    <?php if (isset($errors['email'])): ?><p class="error"><?= e($errors['email']) ?></p><?php endif; ?>
+
+    <label for="subject">Subject</label>
+    <input id="subject" name="subject" maxlength="150" required value="<?= e($old['subject']) ?>">
+    <?php if (isset($errors['subject'])): ?><p class="error"><?= e($errors['subject']) ?></p><?php endif; ?>
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="5" minlength="10" maxlength="2000" required><?= e($old['message']) ?></textarea>
+    <?php if (isset($errors['message'])): ?><p class="error"><?= e($errors['message']) ?></p><?php endif; ?>
+
+    <button type="submit">Send Message</button>
+  </form>
+</main>
+<script>
+  document.getElementById('contactForm').addEventListener('submit', function () {
+    const button = this.querySelector('button[type="submit"]');
+    if (button && this.checkValidity()) {
+      button.disabled = true;
+      button.textContent = 'Sending…';
+    }
+  });
+</script>
+</body>
+</html>
