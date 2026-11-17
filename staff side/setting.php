@@ -88,3 +88,93 @@ $currentUser = current_user();
         .logo-text p {
             font-size: 11px;
             color: var(--text-muted);
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            transition: background .15s, color .15s;
+        }
+
+        .nav a i {
+            font-size: 18px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .nav a:hover {
+            background: var(--gold-light);
+            color: var(--gold-dark);
+        }
+
+        .nav a.active {
+            background: var(--gold);
+            color: #fff;
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 16px 8px;
+        }
+
+        .logout {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            background: var(--gold-light);
+            color: var(--gold-dark);
+        }
+
+        /* ---------- Main ---------- */
+        .main {
+            flex: 1;
+            padding: 24px 32px 40px;
+            max-width: 1100px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .search {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
