@@ -268,3 +268,93 @@ $currentUser = current_user();
             color: var(--gold-dark);
             font-size: 12px;
             font-weight: 600;
+            cursor: pointer;
+        }
+
+        .notif-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-item:hover {
+            background: var(--bg);
+        }
+
+        .notif-item.unread {
+            background: #FFFBF2;
+        }
+
+        .notif-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .notif-icon.low {
+            background: #FFF3CD;
+            color: var(--gold-dark);
+        }
+
+        .notif-icon.order {
+            background: #DBEAFE;
+            color: #2563EB;
+        }
+
+        .notif-icon.success {
+            background: #DCFCE7;
+            color: var(--green);
+        }
+
+        .notif-text h5 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .notif-text p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        .notif-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .notif-view-all {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gold-dark);
+            text-decoration: none;
+            border-top: 1px solid var(--border);
+        }
+
+        .notif-view-all:hover {
+            background: var(--gold-light);
+        }
+
+        .notif-empty {
+            padding: 30px 16px;
+            text-align: center;
