@@ -718,3 +718,93 @@ $currentUser = current_user();
         <div class="header">
             <div class="search"><i class="ti ti-search"></i><span>Search products, categories...</span></div>
             <div class="header-actions">
+                <div class="bell-wrap">
+                    <button class="bell" id="bellBtn" aria-label="Notifications">
+                        <i class="ti ti-bell"></i>
+                        <span class="badge" id="bellBadge">3</span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-dropdown-head">
+                            <h4>Notifications</h4>
+                            <button id="markAllReadBtn">Mark all read</button>
+                        </div>
+                        <div class="notif-list" id="notifList"></div>
+                        <a href="notification.php" class="notif-view-all">View all notifications</a>
+                    </div>
+                </div>
+                <a href="userlogin.php" class="avatar" id="headerAvatar" title="Go to Login / Account"><i
+                        class="ti ti-user"></i></a>
+            </div>
+        </div>
+
+        <div class="page-title">
+            <h1>Settings</h1>
+            <p>Manage your profile, security and notification preferences.</p>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="panel">
+            <div class="panel-head">
+                <i class="ti ti-user-circle"></i>
+                <div>
+                    <h3>Profile Information</h3>
+                    <p>Update your personal details and photo.</p>
+                </div>
+            </div>
+
+            <div class="profile-row">
+                <div class="profile-avatar" id="profileAvatar"><i class="ti ti-user"></i></div>
+                <div>
+                    <label for="avatarInput" class="upload-btn"><i class="ti ti-camera"></i> Change Photo</label>
+                    <input type="file" id="avatarInput" accept="image/*">
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">JPG or PNG, max 2MB.</div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="profName" placeholder="Your name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="profEmail" placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="profPhone" placeholder="+977 98XXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="profRole">
+                        <option>Inventory Manager</option>
+                        <option>Staff</option>
+                        <option>Administrator</option>
+                        <option>Supplier</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="actions-row">
+                <button class="btn-primary" id="saveProfileBtn"><i class="ti ti-device-floppy"></i> Save
+                    Changes</button>
+            </div>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="panel">
+            <div class="panel-head">
+                <i class="ti ti-lock"></i>
+                <div>
+                    <h3>Change Password</h3>
+                    <p>Choose a strong password you don't use elsewhere.</p>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full">
+                    <label>Current Password</label>
+                    <input type="password" id="currentPass" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
