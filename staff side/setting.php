@@ -628,3 +628,93 @@ $currentUser = current_user();
             transition: .2s;
         }
 
+        .switch input:checked+.slider {
+            background: var(--gold);
+        }
+
+        .switch input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--text-primary);
+            color: #fff;
+            padding: 13px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: .25s;
+            z-index: 100;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: #DC2626;
+        }
+
+        .toast i {
+            color: var(--gold);
+        }
+
+        .toast.error i {
+            color: #fff;
+        }
+
+        .field-error {
+            font-size: 12px;
+            color: var(--red);
+            min-height: 14px;
+        }
+
+        .danger-zone {
+            border-color: #FCA5A5;
+        }
+
+        .danger-zone .panel-head i {
+            color: var(--red);
+        }
+
+        @media (max-width: 980px) {
+            .sidebar {
+                display: none;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<?php $activePage = 'setting'; include '../includes/staff-sidebar.php'; ?>
+
+
+    <!-- Sidebar -->
+
+    <!-- Main -->
+    <main class="main">
+
+        <div class="header">
+            <div class="search"><i class="ti ti-search"></i><span>Search products, categories...</span></div>
+            <div class="header-actions">
