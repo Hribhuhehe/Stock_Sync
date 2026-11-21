@@ -898,3 +898,93 @@ $currentUser = current_user();
             profile: { name: "User", email: "", phone: "", role: "Inventory Manager", avatar: "" },
             notifications: { lowStock: true, orders: true, reports: true, email: false }
         };
+
+        let alerts = [];
+
+        function showToast(msg, isError) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toast.classList.toggle('error', !!isError);
+            toastMsg.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        /* Read everything from the database */
+        async function loadState() {
+            try {
+                const settings = await apiGet('settings', { action: 'get' });
+
+                state.profile.name = settings.profile.name;
+                state.profile.email = settings.profile.email;
+                state.profile.phone = settings.profile.phone;
+                state.profile.avatar = settings.profile.avatar || '';
+                state.notifications = settings.notifications;
+
+            } catch (err) {
+                showToast(err.message, true);
+            }
+
+            try {
+                alerts = await apiGet('notifications');
+            } catch (err) {
+                alerts = [];
+            }
+
+            renderState();
+            renderAlerts();
+        }
+
+        function renderState() {
+            document.getElementById('profName').value = state.profile.name;
+            document.getElementById('profEmail').value = state.profile.email;
+            document.getElementById('profPhone').value = state.profile.phone;
+
+            document.getElementById('toggleLowStock').checked = state.notifications.lowStock;
+            document.getElementById('toggleOrders').checked = state.notifications.orders;
+            document.getElementById('toggleReports').checked = state.notifications.reports;
+            document.getElementById('toggleEmail').checked = state.notifications.email;
+
+            renderAvatar();
+        }
+
+        function iconForType(type) {
+            if (type === 'low') return 'ti-alert-triangle';
+            if (type === 'order') return 'ti-shopping-cart';
+            if (type === 'success') return 'ti-circle-check';
+            return 'ti-file-text';
+        }
+
+        function renderAlerts() {
+            const list = document.getElementById('notifList');
+            const badge = document.getElementById('bellBadge');
+            if (!list) return;
+
+            const unread = alerts.filter(a => !a.is_read).length;
+
+            if (badge) {
+                badge.textContent = unread;
+                badge.style.display = unread > 0 ? '' : 'none';
+            }
+
+            list.innerHTML = alerts.length ? alerts.map(a => `
+                <div class="notif-item ${a.is_read ? '' : 'unread'}" id="${a.id}">
+                    <i class="ti ${iconForType(a.type)}"></i>
+                    <div>
+                        <strong>${escapeHtml(a.title)}</strong>
+                        <p>${escapeHtml(a.message)}</p>
+                        <small>${escapeHtml(a.time_label)}</small>
+                    </div>
+                </div>
+            `).join('') : '<p style="padding:15px;color:#9ca3af;">No notifications</p>';
+        }
+
+        const markAllBtn = document.getElementById('markAllReadBtn');
+        if (markAllBtn) {
+            markAllBtn.addEventListener('click', async () => {
+                try {
+                    await apiPost('notifications', { action: 'mark_all_read' });
+                    alerts = await apiGet('notifications');
+                    renderAlerts();
+                    showToast('All notifications marked as read');
