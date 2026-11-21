@@ -808,3 +808,93 @@ $currentUser = current_user();
                 </div>
                 <div class="form-group">
                     <label>New Password</label>
+                    <input type="password" id="newPass" placeholder="Min 8 characters">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirmPass" placeholder="Re-enter new password">
+                </div>
+            </div>
+            <div class="field-error" id="passError"></div>
+
+            <div class="actions-row">
+                <button class="btn-primary" id="updatePassBtn"><i class="ti ti-shield-check"></i> Update
+                    Password</button>
+            </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div class="panel">
+            <div class="panel-head">
+                <i class="ti ti-bell-ringing"></i>
+                <div>
+                    <h3>Notification Preferences</h3>
+                    <p>Choose what you want to be notified about.</p>
+                </div>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h4>Low Stock Alerts</h4>
+                    <p>Get notified when a product drops below threshold.</p>
+                </div>
+                <label class="switch"><input type="checkbox" id="toggleLowStock" checked><span
+                        class="slider"></span></label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h4>Order Updates</h4>
+                    <p>Alerts for new, pending and completed orders.</p>
+                </div>
+                <label class="switch"><input type="checkbox" id="toggleOrders" checked><span
+                        class="slider"></span></label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h4>Report Generation</h4>
+                    <p>Notify when monthly reports are ready.</p>
+                </div>
+                <label class="switch"><input type="checkbox" id="toggleReports" checked><span
+                        class="slider"></span></label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h4>Email Notifications</h4>
+                    <p>Also send a copy of alerts to your email.</p>
+                </div>
+                <label class="switch"><input type="checkbox" id="toggleEmail"><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <!-- DANGER ZONE -->
+        <div class="panel danger-zone">
+            <div class="panel-head">
+                <i class="ti ti-alert-triangle"></i>
+                <div>
+                    <h3>Danger Zone</h3>
+                    <p>These actions are permanent and cannot be undone.</p>
+                </div>
+            </div>
+            <div class="actions-row">
+                <button class="btn-outline" id="resetSettingsBtn"><i class="ti ti-refresh"></i> Reset Settings to
+                    Default</button>
+                <button class="btn-danger" id="deleteAccountBtn"><i class="ti ti-trash"></i> Delete Account</button>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="toast" id="toast"><i class="ti ti-check"></i><span id="toastMsg">Saved</span></div>
+
+    <script>const LOGIN_PAGE = 'userlogin.php';</script>
+    <script src="../assets/js/api.js"></script>
+    <script>
+        // Settings and notifications are stored in the database.
+
+        let state = {
+            profile: { name: "User", email: "", phone: "", role: "Inventory Manager", avatar: "" },
+            notifications: { lowStock: true, orders: true, reports: true, email: false }
+        };
