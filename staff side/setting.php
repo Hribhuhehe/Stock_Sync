@@ -988,3 +988,93 @@ $currentUser = current_user();
                     alerts = await apiGet('notifications');
                     renderAlerts();
                     showToast('All notifications marked as read');
+                } catch (err) {
+                    showToast(err.message, true);
+                }
+            });
+        }
+
+        function renderAvatar() {
+            const initials = (state.profile.name || "U").trim().charAt(0).toUpperCase();
+            const headerAv = document.getElementById('headerAvatar');
+            const profAv = document.getElementById('profileAvatar');
+
+            if (state.profile.avatar) {
+                headerAv.innerHTML = `<img src="${escapeHtml(state.profile.avatar)}">`;
+                profAv.innerHTML = `<img src="${escapeHtml(state.profile.avatar)}">`;
+            } else {
+                headerAv.innerHTML = `<span>${escapeHtml(initials)}</span>`;
+                profAv.innerHTML = `<span>${escapeHtml(initials)}</span>`;
+            }
+        }
+
+        // --- Profile save ---
+        document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+            try {
+                await apiPost('settings', {
+                    action: 'save_profile',
+                    name: document.getElementById('profName').value.trim() || "User",
+                    email: document.getElementById('profEmail').value.trim(),
+                    phone: document.getElementById('profPhone').value.trim()
+                });
+
+                state.profile.name = document.getElementById('profName').value.trim() || "User";
+                renderAvatar();
+                showToast('Profile updated successfully');
+
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        });
+
+        // --- Avatar upload - the file is stored on the server ---
+        document.getElementById('avatarInput').addEventListener('change', async function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Image must be under 2MB', true);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            try {
+                const response = await fetch('../api/upload.php', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (!result.success) throw new Error(result.message);
+
+                state.profile.avatar = result.data.path;
+                renderAvatar();
+                showToast('Photo updated');
+
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        });
+
+        // --- Password update ---
+        document.getElementById('updatePassBtn').addEventListener('click', async () => {
+            const current = document.getElementById('currentPass').value;
+            const next = document.getElementById('newPass').value;
+            const confirmValue = document.getElementById('confirmPass').value;
+            const errorBox = document.getElementById('passError');
+            errorBox.textContent = '';
+
+            if (!current || !next || !confirmValue) {
+                errorBox.textContent = 'Please fill in all password fields.';
+                return;
+            }
+            if (next.length < 8) {
+                errorBox.textContent = 'New password must be at least 8 characters.';
+                return;
+            }
+            if (next !== confirmValue) {
+                errorBox.textContent = 'New password and confirmation do not match.';
+                return;
