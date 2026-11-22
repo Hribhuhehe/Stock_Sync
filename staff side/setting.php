@@ -1078,3 +1078,88 @@ $currentUser = current_user();
             if (next !== confirmValue) {
                 errorBox.textContent = 'New password and confirmation do not match.';
                 return;
+            }
+
+            try {
+                await apiPost('settings', {
+                    action: 'change_password',
+                    current_password: current,
+                    new_password: next
+                });
+
+                document.getElementById('currentPass').value = '';
+                document.getElementById('newPass').value = '';
+                document.getElementById('confirmPass').value = '';
+                showToast('Password updated successfully');
+
+            } catch (err) {
+                errorBox.textContent = err.message;
+            }
+        });
+
+        // --- Notification toggles ---
+        async function saveToggles() {
+            try {
+                await apiPost('settings', {
+                    action: 'save_notifications',
+                    lowStock: document.getElementById('toggleLowStock').checked,
+                    orders: document.getElementById('toggleOrders').checked,
+                    reports: document.getElementById('toggleReports').checked,
+                    email: document.getElementById('toggleEmail').checked
+                });
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        function wireToggle(id, key) {
+            document.getElementById(id).addEventListener('change', async (e) => {
+                state.notifications[key] = e.target.checked;
+                await saveToggles();
+                showToast(e.target.checked ? 'Notification enabled' : 'Notification disabled');
+            });
+        }
+        wireToggle('toggleLowStock', 'lowStock');
+        wireToggle('toggleOrders', 'orders');
+        wireToggle('toggleReports', 'reports');
+        wireToggle('toggleEmail', 'email');
+
+        // --- Reset settings ---
+        document.getElementById('resetSettingsBtn').addEventListener('click', async () => {
+            if (!confirm('Reset all settings to default values? This cannot be undone.')) return;
+
+            try {
+                await apiPost('settings', { action: 'reset' });
+                await loadState();
+                showToast('Settings reset to default');
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        });
+
+        // --- Delete account ---
+        document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+            const sure = confirm('Are you absolutely sure you want to delete your account? This action is permanent.');
+            if (!sure) return;
+
+            const typed = prompt('Type DELETE to confirm account deletion:');
+            if (typed !== 'DELETE') {
+                showToast('Account deletion cancelled', true);
+                return;
+            }
+
+            try {
+                await apiPost('settings', { action: 'delete_account' });
+                showToast('Account deleted. Redirecting...');
+                setTimeout(() => { window.location.href = 'userlogin.php'; }, 1500);
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        });
+
+        loadState();
+    </script>
+
+</body>
+
+</html>
