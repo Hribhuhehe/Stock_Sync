@@ -88,3 +88,87 @@ function send_smtp_email($to, $subject, $html) {
     }
     $fromName = app_config('MAIL_FROM_NAME', 'StockSync');
     if (preg_match('/[\\r\\n]/', $fromName) || preg_match('/[\\r\\n]/', $from)) {
+        throw new RuntimeException('SMTP sender settings contain invalid line breaks.');
+    }
+    $target = $encryption === 'ssl' ? 'ssl://' . $host : $host;
+    $socket = stream_socket_client($target . ':' . $port, $errno, $errstr, 15, STREAM_CLIENT_CONNECT);
+    if (!$socket) throw new RuntimeException('Could not connect to SMTP server: ' . $errstr);
+    stream_set_timeout($socket, 15);
+    try {
+        smtp_expect($socket, 220);
+        smtp_command($socket, 'EHLO localhost', 250);
+        if ($encryption === 'tls') {
+            smtp_command($socket, 'STARTTLS', 220);
+            if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) throw new RuntimeException('Could not enable SMTP TLS.');
+            smtp_command($socket, 'EHLO localhost', 250);
+        }
+        smtp_command($socket, 'AUTH LOGIN', 334);
+        smtp_command($socket, base64_encode($username), 334);
+        smtp_command($socket, base64_encode($password), 235);
+        smtp_command($socket, 'MAIL FROM:<' . $from . '>', 250);
+        smtp_command($socket, 'RCPT TO:<' . $to . '>', [250, 251]);
+        smtp_command($socket, 'DATA', 354);
+        $headers = 'From: ' . $fromName . ' <' . $from . ">\r\n"
+            . 'To: <' . $to . ">\r\n"
+            . 'Subject: =?UTF-8?B?' . base64_encode($subject) . "?=\r\n"
+            . "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\n";
+        smtp_command($socket, $headers . "\r\n" . str_replace("\n.", "\n..", $html) . "\r\n.", 250);
+        smtp_command($socket, 'QUIT', 221);
+    } finally { fclose($socket); }
+}
+
+/**
+ * Delivers one queued message and records the exact result in email_queue.
+ * The caller receives false on failure; the underlying SMTP/database error is
+ * always written to PHP's error log and retained in last_error for debugging.
+ */
+function deliver_queued_email($id) {
+    global $conn;
+    $id = (int)$id;
+    if ($id < 1) return false;
+
+    try {
+        $claim = $conn->prepare("UPDATE email_queue SET status = 'processing', attempts = attempts + 1 WHERE id = ? AND status = 'pending' AND available_at <= NOW()");
+        $claim->bind_param('i', $id);
+        $claim->execute();
+        $claimed = $claim->affected_rows === 1;
+        $claim->close();
+        if (!$claimed) return false;
+
+        $select = $conn->prepare('SELECT recipient_email, subject, html_body FROM email_queue WHERE id = ?');
+        $select->bind_param('i', $id);
+        $select->execute();
+        $email = $select->get_result()->fetch_assoc();
+        $select->close();
+        if (!$email) throw new RuntimeException('Queued email disappeared before delivery.');
+
+        send_smtp_email($email['recipient_email'], $email['subject'], $email['html_body']);
+        $done = $conn->prepare("UPDATE email_queue SET status = 'sent', sent_at = NOW(), last_error = NULL WHERE id = ?");
+        $done->bind_param('i', $id);
+        $done->execute();
+        $done->close();
+        return true;
+    } catch (Throwable $e) {
+        $error = substr($e->getMessage(), 0, 1000);
+        error_log('StockSync email delivery failed for queue #' . $id . ': ' . $error);
+        try {
+            $fail = $conn->prepare("UPDATE email_queue SET status = IF(attempts >= 3, 'failed', 'pending'), available_at = DATE_ADD(NOW(), INTERVAL 5 MINUTE), last_error = ? WHERE id = ?");
+            $fail->bind_param('si', $error, $id);
+            $fail->execute();
+            $fail->close();
+        } catch (Throwable $updateError) {
+            error_log('StockSync email failure could not be recorded for queue #' . $id . ': ' . $updateError->getMessage());
+        }
+        return false;
+    }
+}
+
+function process_email_queue($limit = 20) {
+    global $conn;
+    $limit = max(1, min((int)$limit, 100));
+    $conn->query("UPDATE email_queue SET status = 'pending' WHERE status = 'processing' AND created_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)");
+    $rows = $conn->query("SELECT id FROM email_queue WHERE status = 'pending' AND available_at <= NOW() ORDER BY id ASC LIMIT $limit");
+    while ($email = $rows->fetch_assoc()) {
+        deliver_queued_email((int)$email['id']);
+    }
+}
