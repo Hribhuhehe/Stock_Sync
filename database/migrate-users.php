@@ -88,3 +88,19 @@ foreach ($oldUsers as $old) {
         $name = ucfirst(explode('@', $email)[0]);
     }
 
+    $password = $old['password'];   // bcrypt hash, kept as-is
+    $role     = 'user';
+
+    $stmt = $conn->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)");
+    $stmt->bind_param("ssss", $name, $email, $password, $role);
+    $stmt->execute();
+    $stmt->close();
+
+    echo "  imported: $email  ($name)\n";
+    $imported++;
+}
+
+echo "\nDone. Imported $imported, skipped $skipped.\n";
+
+$total = $conn->query("SELECT COUNT(*) AS c FROM users")->fetch_assoc()['c'];
+echo "Total users now in MySQL: $total\n";
