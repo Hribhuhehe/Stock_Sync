@@ -178,3 +178,55 @@ body{ padding-left:260px; }
 }
 </style>
 
+<button class="adm-sidebar-toggle" id="admSidebarToggle" aria-label="Menu">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="adm-sidebar" id="admSidebar">
+
+    <div class="adm-logo">Stock<span>Sync</span></div>
+
+    <ul>
+        <?php foreach ($adminLinks as $link): ?>
+        <?php if (!empty($link['admin_only']) && !is_admin()) continue; ?>
+        <li class="<?php echo $activePage === $link['key'] ? 'active' : ''; ?>">
+            <a href="<?php echo $link['href']; ?>">
+                <i class="fas <?php echo $link['icon']; ?>"></i>
+                <?php echo $link['label']; ?>
+                <?php if ($link['key'] === 'inventory' && $adminLowStock > 0): ?>
+                    <span class="adm-badge"><?php echo $adminLowStock; ?></span>
+                <?php endif; ?>
+            </a>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+
+    <div class="adm-user">
+        <div class="adm-avatar">
+            <?php if (!empty($currentUser['profile_pic'])): ?>
+                <img src="<?php echo e($currentUser['profile_pic']); ?>" alt="">
+            <?php else: ?>
+                <?php echo e(strtoupper(substr($currentUser['name'] ?? 'A', 0, 1))); ?>
+            <?php endif; ?>
+        </div>
+        <div style="min-width:0;">
+            <div class="adm-user-name"><?php echo e($currentUser['name'] ?? 'Admin'); ?></div>
+            <div class="adm-user-role"><?php echo e(role_label($currentUser['role'] ?? 'admin')); ?></div>
+        </div>
+    </div>
+
+    <a href="admin-logout.php" class="adm-logout"><i class="fas fa-sign-out-alt"></i>Logout</a>
+
+</div>
+
+<script>
+(function(){
+    var toggle = document.getElementById('admSidebarToggle');
+    var sidebar = document.getElementById('admSidebar');
+    if(toggle && sidebar){
+        toggle.addEventListener('click', function(){
+            sidebar.classList.toggle('open');
+        });
+    }
+})();
+</script>
